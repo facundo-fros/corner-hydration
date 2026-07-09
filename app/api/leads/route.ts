@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createLead } from '@/lib/firestore/leads';
+import { sendAdminLeadNotification, sendUserConfirmationEmail } from '@/lib/email/mailer';
 
 export async function POST(req: NextRequest) {
   try {
@@ -101,6 +102,14 @@ export async function POST(req: NextRequest) {
       location,
       interests,
       source: source || 'landing-page',
+    });
+
+    // 4. Send email notifications (non-blocking — errors don't fail the request)
+    Promise.all([
+      sendAdminLeadNotification({ name, email, phone, location, interests }),
+      sendUserConfirmationEmail(name, email),
+    ]).catch((emailError) => {
+      console.error('Email notification failed (lead was still saved):', emailError);
     });
 
     return NextResponse.json(
