@@ -98,7 +98,10 @@ export default function LeadForm() {
         }),
       });
 
-      const data = await response.json();
+      const contentType = response.headers.get('content-type') || '';
+      const data = contentType.includes('application/json')
+        ? await response.json()
+        : { error: `Server error (${response.status}). Please try again later.` };
 
       if (response.ok) {
         setMessage({
