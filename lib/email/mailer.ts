@@ -4,14 +4,15 @@ import nodemailer from 'nodemailer';
 // Transporter — Zoho EU SMTP
 // ---------------------------------------------------------------------------
 const transporter = nodemailer.createTransport({
-  host: process.env.ZOHO_SMTP_HOST || 'smtp.zoho.eu',
-  port: Number(process.env.ZOHO_SMTP_PORT) || 465,
+  host: (process.env.ZOHO_SMTP_HOST || 'smtp.zoho.eu').trim(),
+  port: Number((process.env.ZOHO_SMTP_PORT || '465').trim()),
   secure: true, // SSL on port 465
   auth: {
-    user: process.env.ZOHO_SMTP_USER,
-    pass: process.env.ZOHO_SMTP_PASS,
+    user: process.env.ZOHO_SMTP_USER?.trim(),
+    pass: process.env.ZOHO_SMTP_PASS?.trim(),
   },
 });
+
 
 // ---------------------------------------------------------------------------
 // Types

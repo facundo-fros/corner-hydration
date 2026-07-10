@@ -1,8 +1,18 @@
 import { getAdminDb } from '../firebase/admin';
 import { Lead } from '@/types';
 
+/** Sanitise a name for use in a Firestore document ID */
+function sanitiseName(name: string): string {
+  return name
+    .trim()
+    .replace(/\s+/g, '-')          // spaces → hyphens
+    .replace(/[^a-zA-Z0-9-]/g, '') // strip non-alphanumeric (except hyphens)
+    .substring(0, 40);             // cap length
+}
+
 /**
  * Creates a new lead in the Firestore database.
+ * Document ID format: "0001-Firstname-Lastname" (sequential + name).
  * Checks for duplicate emails to prevent multiple signups.
  */
 export async function createLead(leadData: Omit<Lead, 'id' | 'createdAt'>): Promise<string> {
@@ -22,6 +32,7 @@ export async function createLead(leadData: Omit<Lead, 'id' | 'createdAt'>): Prom
   }
 
   const leadsCollection = db.collection('leads');
+  const counterRef = db.collection('_meta').doc('leadCounter');
 
   // Check if email already registered
   const existingQuery = await leadsCollection
@@ -50,9 +61,46 @@ export async function createLead(leadData: Omit<Lead, 'id' | 'createdAt'>): Prom
     source: leadData.source || 'landing-page',
   };
 
-  const docRef = await leadsCollection.add(finalLead);
-  return docRef.id;
+  // Use a transaction to atomically increment the counter and write the lead
+  const docId = await db.runTransaction(async (tx) => {
+    const counterSnap = await tx.get(counterRef);
+    const currentCount: number = counterSnap.exists ? (counterSnap.data()?.count ?? 0) : 0;
+    const nextCount = currentCount + 1;
+
+    // Format: "0001-Facundo-Froschauer"
+    const paddedIndex = String(nextCount).padStart(4, '0');
+    const nameSlug = sanitiseName(nameClean);
+    const id = `${paddedIndex}-${nameSlug}`;
+
+    tx.set(counterRef, { count: nextCount });
+    tx.set(leadsCollection.doc(id), finalLead);
+
+    return id;
+  });
+
+  return docId;
 }
+
+/**
+ * Retrieves all leads ordered by createdAt desc.
+ * Only to be used in secure admin dashboards.
+ */
+export async function getLeads(): Promise<Lead[]> {
+  const db = getAdminDb();
+
+  const snapshot = await db.collection('leads').orderBy('createdAt', 'desc').get();
+  const leads: Lead[] = [];
+  
+  snapshot.forEach((doc) => {
+    leads.push({
+      id: doc.id,
+      ...doc.data(),
+    } as Lead);
+  });
+
+  return leads;
+}
+
 
 /**
  * Retrieves all leads ordered by createdAt desc.
