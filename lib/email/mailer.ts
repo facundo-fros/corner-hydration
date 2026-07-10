@@ -179,7 +179,7 @@ function buildUserConfirmationEmail(name: string): string {
 
 /** Sends an internal notification to the CORNER admin inbox */
 export async function sendAdminLeadNotification(lead: LeadEmailData): Promise<void> {
-  const from = `"${process.env.ZOHO_FROM_NAME || 'CORNER Hydration'}" <${process.env.ZOHO_SMTP_USER}>`;
+  const from = process.env.ZOHO_SMTP_USER; // Zoho is strict: raw email address matches SMTP username
   const to = process.env.ZOHO_NOTIFY_EMAIL || process.env.ZOHO_SMTP_USER;
 
   await transporter.sendMail({
@@ -190,7 +190,7 @@ export async function sendAdminLeadNotification(lead: LeadEmailData): Promise<vo
     attachments: [
       {
         filename: 'logo-corner.jpeg',
-        path: 'c:/Escritorio/WEBSITES/corner-hydration/public/logo-corner.jpeg',
+        path: './public/logo-corner.jpeg', // Use relative path for Vercel server environment
         cid: 'logo',
       },
     ],
@@ -199,7 +199,7 @@ export async function sendAdminLeadNotification(lead: LeadEmailData): Promise<vo
 
 /** Sends a welcome confirmation email to the new lead */
 export async function sendUserConfirmationEmail(name: string, email: string): Promise<void> {
-  const from = `"${process.env.ZOHO_FROM_NAME || 'CORNER Hydration'}" <${process.env.ZOHO_SMTP_USER}>`;
+  const from = process.env.ZOHO_SMTP_USER; // Zoho is strict: raw email address matches SMTP username
 
   await transporter.sendMail({
     from,
@@ -209,7 +209,7 @@ export async function sendUserConfirmationEmail(name: string, email: string): Pr
     attachments: [
       {
         filename: 'logo-corner.jpeg',
-        path: 'c:/Escritorio/WEBSITES/corner-hydration/public/logo-corner.jpeg',
+        path: './public/logo-corner.jpeg', // Use relative path for Vercel server environment
         cid: 'logo',
       },
     ],
