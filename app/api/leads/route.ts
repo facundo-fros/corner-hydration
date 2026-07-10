@@ -104,13 +104,15 @@ export async function POST(req: NextRequest) {
       source: source || 'landing-page',
     });
 
-    // 4. Send email notifications (non-blocking — errors don't fail the request)
-    Promise.all([
-      sendAdminLeadNotification({ name, email, phone, location, interests }),
-      sendUserConfirmationEmail(name, email),
-    ]).catch((emailError) => {
+    // 4. Send email notifications (await so serverless function waits before ending)
+    try {
+      await Promise.all([
+        sendAdminLeadNotification({ name, email, phone, location, interests }),
+        sendUserConfirmationEmail(name, email),
+      ]);
+    } catch (emailError) {
       console.error('Email notification failed (lead was still saved):', emailError);
-    });
+    }
 
     return NextResponse.json(
       { success: true, message: 'Thank you! You have been signed up for early access.', leadId },
