@@ -152,7 +152,7 @@ function buildUserConfirmationEmail(name: string): string {
             <!-- CTA -->
             <tr>
               <td style="padding:0 40px 40px;text-align:center;">
-                <a href="https://cornerhydration.com" style="display:inline-block;background:linear-gradient(135deg,#00e5cc,#00b4d8);color:#000000;font-weight:800;font-size:14px;letter-spacing:1px;text-decoration:none;padding:14px 36px;border-radius:50px;">VISIT OUR SITE</a>
+                <a href="https://cornerhydration.com" style="display:inline-block;background:linear-gradient(135deg,#00e5cc,#00b4d8);color:##00e5cc;font-weight:800;font-size:14px;letter-spacing:1px;text-decoration:none;padding:14px 36px;border-radius:50px;">VISIT OUR SITE</a>
               </td>
             </tr>
             <!-- Footer -->
