@@ -158,7 +158,7 @@ function buildUserConfirmationEmail(name: string): string {
             <!-- Footer -->
             <tr>
               <td style="background:#0d0d0d;padding:25px 40px;text-align:center;border-top:1px solid #1a1a1a;">
-                <p style="color:#888;font-size:12px;margin:0;">&copy; 2025 CORNER Hydration &middot; <a href="https://cornerhydration.com" style="color:#00e5cc;text-decoration:none;font-weight:600;">cornerhydration.com</a></p>
+                <p style="color:#888;font-size:12px;margin:0;">&copy; ${new Date().getFullYear()} CORNER Hydration &middot; <a href="https://cornerhydration.com" style="color:#00e5cc;text-decoration:none;font-weight:600;">cornerhydration.com</a></p>
                 <p style="color:#666;font-size:11px;margin:8px 0 0;line-height:1.4;">
                   You're receiving this because you signed up for early access. 
                   <a href="https://cornerhydration.com/unsubscribe?email=\${email}" style="color:#888;text-decoration:underline;">Unsubscribe</a> from these updates.
