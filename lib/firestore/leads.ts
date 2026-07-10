@@ -1,4 +1,4 @@
-import { db } from '../firebase/admin';
+import { getAdminDb } from '../firebase/admin';
 import { Lead } from '@/types';
 
 /**
@@ -6,9 +6,7 @@ import { Lead } from '@/types';
  * Checks for duplicate emails to prevent multiple signups.
  */
 export async function createLead(leadData: Omit<Lead, 'id' | 'createdAt'>): Promise<string> {
-  if (!db) {
-    throw new Error('Database is not initialized. Please verify your Firestore configuration and environment variables.');
-  }
+  const db = getAdminDb();
 
   const emailClean = leadData.email.toLowerCase().trim();
   const nameClean = leadData.name.trim();
@@ -61,9 +59,7 @@ export async function createLead(leadData: Omit<Lead, 'id' | 'createdAt'>): Prom
  * Only to be used in secure admin dashboards.
  */
 export async function getLeads(): Promise<Lead[]> {
-  if (!db) {
-    throw new Error('Database is not initialized.');
-  }
+  const db = getAdminDb();
 
   const snapshot = await db.collection('leads').orderBy('createdAt', 'desc').get();
   const leads: Lead[] = [];

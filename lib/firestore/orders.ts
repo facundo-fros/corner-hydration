@@ -1,4 +1,4 @@
-import { db } from '../firebase/admin';
+import { getAdminDb } from '../firebase/admin';
 import { Order } from '@/types';
 
 /**
@@ -6,9 +6,7 @@ import { Order } from '@/types';
  * Usually triggered by Stripe checkout webhook callback or right before checkout is redirecting.
  */
 export async function createOrder(orderData: Omit<Order, 'id' | 'createdAt' | 'updatedAt'>): Promise<string> {
-  if (!db) {
-    throw new Error('Database is not initialized.');
-  }
+  const db = getAdminDb();
 
   const now = new Date().toISOString();
   const newOrder: Omit<Order, 'id'> = {
@@ -25,7 +23,7 @@ export async function createOrder(orderData: Omit<Order, 'id' | 'createdAt' | 'u
  * Fetch an order by ID (Phase 2).
  */
 export async function getOrderById(id: string): Promise<Order | null> {
-  if (!db) return null;
+  const db = getAdminDb();
 
   const doc = await db.collection('orders').doc(id).get();
   if (!doc.exists) return null;
@@ -40,9 +38,7 @@ export async function getOrderById(id: string): Promise<Order | null> {
  * Updates order status (e.g. from 'pending' to 'completed' on payment success) (Phase 2).
  */
 export async function updateOrderStatus(orderId: string, status: Order['status']): Promise<void> {
-  if (!db) {
-    throw new Error('Database is not initialized.');
-  }
+  const db = getAdminDb();
 
   await db.collection('orders').doc(orderId).update({
     status,
