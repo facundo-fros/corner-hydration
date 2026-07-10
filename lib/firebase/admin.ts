@@ -7,13 +7,22 @@ function getPrivateKey(): string | undefined {
   const raw = process.env.FIREBASE_PRIVATE_KEY;
   if (!raw) return undefined;
 
-  // Strip surrounding quotes Vercel sometimes adds
+  // Attempt 1: JSON.parse handles keys copied directly from Firebase's service account JSON
+  // (they are stored as JSON strings with escaped \n and surrounding quotes)
+  try {
+    const parsed = JSON.parse(raw);
+    if (typeof parsed === 'string' && parsed.includes('BEGIN PRIVATE KEY')) return parsed;
+  } catch {
+    // Not valid JSON — fall through to manual processing
+  }
+
+  // Attempt 2: Manual processing
   let key = raw.trim();
+  // Strip surrounding quotes Vercel sometimes preserves
   if ((key.startsWith('"') && key.endsWith('"')) || (key.startsWith("'") && key.endsWith("'"))) {
     key = key.slice(1, -1);
   }
-
-  // Replace any form of escaped newline with actual newlines
+  // Replace any escaped newline sequences with real newlines
   key = key.replace(/\\n/g, '\n');
 
   return key;
