@@ -1,6 +1,5 @@
 import { getApps, getApp, initializeApp, cert, App } from 'firebase-admin/app';
 import { getFirestore, Firestore } from 'firebase-admin/firestore';
-import { getAuth, Auth } from 'firebase-admin/auth';
 
 let _app: App | null = null;
 
@@ -36,17 +35,10 @@ function initAdmin(): App {
   return initializeApp({ credential: cert({ projectId, clientEmail, privateKey }) });
 }
 
-// Lazy getters — Firebase is NEVER initialised at build time, only on first call at runtime
+// Lazy getter — Firestore only initialised on first call at runtime, never at build time
 export function getAdminDb(): Firestore {
   if (!_app) _app = initAdmin();
   return getFirestore(_app);
 }
 
-export function getAdminAuth(): Auth {
-  if (!_app) _app = initAdmin();
-  return getAuth(_app);
-}
-
-// Keep backward-compat default export (null-safe)
-export default { getAdminDb, getAdminAuth };
 
