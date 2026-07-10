@@ -106,7 +106,7 @@ export default function LeadForm() {
       if (response.ok) {
         setMessage({
           type: 'success',
-          text: data.message || 'You have successfully signed up for CORNER pre-launch access!',
+          text: data.message ? `${data.message} (Please check your spam/junk folder if you don't receive the confirmation email within a few minutes!)` : 'You have successfully signed up! Please check your email inbox and spam/junk folder for confirmation.',
         });
         setFormData({
           name: '',

@@ -55,9 +55,14 @@ export default function Footer() {
           </div>
         </div>
         
-        <div className="footer-bottom">
+        <div className="footer-bottom" style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', alignItems: 'center' }}>
           <p>© {new Date().getFullYear()} Corner Hydration. All rights reserved.</p>
-          <p>Designed for peak cognitive performance and cellular hydration.</p>
+          <div style={{ display: 'flex', gap: '1.5rem', margin: '0.25rem 0' }}>
+            <a href="/legal/privacy" className="footer-link" style={{ fontSize: '13px', textDecoration: 'none' }}>Privacy Policy</a>
+            <a href="/legal/terms" className="footer-link" style={{ fontSize: '13px', textDecoration: 'none' }}>Terms &amp; Conditions</a>
+            <a href="/legal/cookies" className="footer-link" style={{ fontSize: '13px', textDecoration: 'none' }}>Cookie Policy</a>
+          </div>
+          <p style={{ color: '#444', fontSize: '11px' }}>Designed for peak cognitive performance and cellular hydration.</p>
         </div>
       </div>
     </footer>

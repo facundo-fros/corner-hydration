@@ -50,9 +50,9 @@ function buildAdminEmail(lead: LeadEmailData): string {
           <table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#111;border-radius:16px;overflow:hidden;border:1px solid #222;">
             <!-- Header -->
             <tr>
-              <td style="background:linear-gradient(135deg,#00e5cc,#00b4d8);padding:32px 40px;text-align:center;">
-                <h1 style="margin:0;color:#000;font-size:22px;font-weight:800;letter-spacing:2px;">CORNER&bull;</h1>
-                <p style="margin:8px 0 0;color:#003333;font-size:14px;font-weight:600;">NEW EARLY ACCESS SIGN-UP</p>
+              <td style="background:#000000;padding:32px 40px;text-align:center;border-bottom:1px solid #222;">
+                <img src="cid:logo" alt="CORNER" style="width:120px;height:auto;display:block;margin:0 auto 12px;"/>
+                <p style="margin:0;color:#00e5cc;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:2px;">NEW EARLY ACCESS SIGN-UP</p>
               </td>
             </tr>
             <!-- Body -->
@@ -95,8 +95,8 @@ function buildAdminEmail(lead: LeadEmailData): string {
             </tr>
             <!-- Footer -->
             <tr>
-              <td style="background:#0d0d0d;padding:20px 40px;text-align:center;border-top:1px solid #1a1a1a;">
-                <p style="color:#444;font-size:12px;margin:0;">CORNER Hydration &middot; cornerhydration.com</p>
+              <td style="background:#0d0d0d;padding:25px 40px;text-align:center;border-top:1px solid #1a1a1a;">
+                <p style="color:#888;font-size:12px;margin:0;">CORNER Hydration &middot; cornerhydration.com</p>
               </td>
             </tr>
           </table>
@@ -126,9 +126,9 @@ function buildUserConfirmationEmail(name: string): string {
           <table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#111;border-radius:16px;overflow:hidden;border:1px solid #222;">
             <!-- Header -->
             <tr>
-              <td style="background:linear-gradient(135deg,#00e5cc,#00b4d8);padding:40px;text-align:center;">
-                <h1 style="margin:0;color:#000;font-size:28px;font-weight:900;letter-spacing:3px;">CORNER&bull;</h1>
-                <p style="margin:10px 0 0;color:#003333;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:2px;">Premium Energy &amp; Hydration</p>
+              <td style="background:#000000;padding:40px;text-align:center;border-bottom:1px solid #222;">
+                <img src="cid:logo" alt="CORNER" style="width:140px;height:auto;display:block;margin:0 auto 12px;"/>
+                <p style="margin:0;color:#00e5cc;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:2px;">Premium Energy &amp; Hydration</p>
               </td>
             </tr>
             <!-- Body -->
@@ -144,7 +144,7 @@ function buildUserConfirmationEmail(name: string): string {
                   <p style="color:#aaa;margin:6px 0;font-size:14px;">💸 25% Launch Discount code sent to this email</p>
                   <p style="color:#aaa;margin:6px 0;font-size:14px;">⚡ Exclusive early notifications for flavor drops</p>
                 </div>
-                <p style="color:#666;font-size:13px;line-height:1.6;margin:0;">
+                <p style="color:#aaa;font-size:13px;line-height:1.6;margin:0;">
                   We're in the final stages of production. Stay close &mdash; we'll be in touch soon.
                 </p>
               </td>
@@ -152,14 +152,17 @@ function buildUserConfirmationEmail(name: string): string {
             <!-- CTA -->
             <tr>
               <td style="padding:0 40px 40px;text-align:center;">
-                <a href="https://cornerhydration.com" style="display:inline-block;background:linear-gradient(135deg,#00e5cc,#00b4d8);color:#000;font-weight:800;font-size:14px;letter-spacing:1px;text-decoration:none;padding:14px 36px;border-radius:50px;">VISIT OUR SITE</a>
+                <a href="https://cornerhydration.com" style="display:inline-block;background:linear-gradient(135deg,#00e5cc,#00b4d8);color:#000000;font-weight:800;font-size:14px;letter-spacing:1px;text-decoration:none;padding:14px 36px;border-radius:50px;">VISIT OUR SITE</a>
               </td>
             </tr>
             <!-- Footer -->
             <tr>
-              <td style="background:#0d0d0d;padding:20px 40px;text-align:center;border-top:1px solid #1a1a1a;">
-                <p style="color:#444;font-size:12px;margin:0;">&copy; 2025 CORNER Hydration &middot; <a href="https://cornerhydration.com" style="color:#555;text-decoration:none;">cornerhydration.com</a></p>
-                <p style="color:#333;font-size:11px;margin:6px 0 0;">You're receiving this because you signed up for early access.</p>
+              <td style="background:#0d0d0d;padding:25px 40px;text-align:center;border-top:1px solid #1a1a1a;">
+                <p style="color:#888;font-size:12px;margin:0;">&copy; 2025 CORNER Hydration &middot; <a href="https://cornerhydration.com" style="color:#00e5cc;text-decoration:none;font-weight:600;">cornerhydration.com</a></p>
+                <p style="color:#666;font-size:11px;margin:8px 0 0;line-height:1.4;">
+                  You're receiving this because you signed up for early access. 
+                  <a href="https://cornerhydration.com/unsubscribe?email=\${email}" style="color:#888;text-decoration:underline;">Unsubscribe</a> from these updates.
+                </p>
               </td>
             </tr>
           </table>
@@ -184,6 +187,13 @@ export async function sendAdminLeadNotification(lead: LeadEmailData): Promise<vo
     to,
     subject: `New Early Access Sign-Up — ${lead.name} (${lead.location.city}, ${lead.location.country})`,
     html: buildAdminEmail(lead),
+    attachments: [
+      {
+        filename: 'logo-corner.jpeg',
+        path: 'c:/Escritorio/WEBSITES/corner-hydration/public/logo-corner.jpeg',
+        cid: 'logo',
+      },
+    ],
   });
 }
 
@@ -196,5 +206,12 @@ export async function sendUserConfirmationEmail(name: string, email: string): Pr
     to: email,
     subject: `You're in — CORNER early access confirmed`,
     html: buildUserConfirmationEmail(name),
+    attachments: [
+      {
+        filename: 'logo-corner.jpeg',
+        path: 'c:/Escritorio/WEBSITES/corner-hydration/public/logo-corner.jpeg',
+        cid: 'logo',
+      },
+    ],
   });
 }

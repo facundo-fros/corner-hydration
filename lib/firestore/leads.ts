@@ -32,7 +32,7 @@ export async function createLead(leadData: Omit<Lead, 'id' | 'createdAt'>): Prom
   }
 
   const leadsCollection = db.collection('leads');
-  const counterRef = db.collection('_meta').doc('leadCounter');
+  const counterRef = leadsCollection.doc('--stats--');
 
   // Check if email already registered
   const existingQuery = await leadsCollection
@@ -92,32 +92,15 @@ export async function getLeads(): Promise<Lead[]> {
   const leads: Lead[] = [];
   
   snapshot.forEach((doc) => {
-    leads.push({
-      id: doc.id,
-      ...doc.data(),
-    } as Lead);
+    // Exclude the counter stats document from the lead list query
+    if (doc.id !== '--stats--') {
+      leads.push({
+        id: doc.id,
+        ...doc.data(),
+      } as Lead);
+    }
   });
 
   return leads;
 }
 
-
-/**
- * Retrieves all leads ordered by createdAt desc.
- * Only to be used in secure admin dashboards.
- */
-export async function getLeads(): Promise<Lead[]> {
-  const db = getAdminDb();
-
-  const snapshot = await db.collection('leads').orderBy('createdAt', 'desc').get();
-  const leads: Lead[] = [];
-  
-  snapshot.forEach((doc) => {
-    leads.push({
-      id: doc.id,
-      ...doc.data(),
-    } as Lead);
-  });
-
-  return leads;
-}
