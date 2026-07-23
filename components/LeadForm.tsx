@@ -195,7 +195,7 @@ export default function LeadForm() {
             id="phone"
             name="phone"
             className="form-input"
-            placeholder="+1 (555) 000-0000"
+            placeholder="+44 7700 900000"
             value={formData.phone}
             onChange={handleChange}
             disabled={loading}
