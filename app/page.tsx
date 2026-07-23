@@ -34,7 +34,7 @@ export default function Home() {
           </div>
           <h1 className="overlay-title">Pre-Launch Early Access</h1>
           <p className="overlay-desc">
-            We are in the final production stages for our premium energy and hydration mixes. Secure your early access and claim launch benefits below.
+            Welcome to Corner Hydration LTD, where your performance is taken seriously! Join our waiting list for the latest news &amp; offers to our Premium science backed Hydration support.
           </p>
         </header>
 

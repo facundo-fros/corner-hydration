@@ -136,11 +136,10 @@ function buildUserConfirmationEmail(name: string): string {
               <td style="padding:40px;">
                 <h2 style="color:#fff;font-size:24px;font-weight:700;margin:0 0 16px;">You're on the list, ${firstName}! 🎉</h2>
                 <p style="color:#aaa;font-size:15px;line-height:1.7;margin:0 0 24px;">
-                  Welcome to the CORNER early access community. You're among the first to know when we launch &mdash; and the first to get your hands on our premium energy and hydration mixes.
+                  Welcome to Corner Hydration LTD, where your performance is taken seriously! Join our waiting list for the latest news &amp; offers to our Premium science backed Hydration support.
                 </p>
                 <div style="background:#1a1a1a;border-radius:12px;padding:24px;margin:0 0 28px;border-left:3px solid #00e5cc;">
                   <p style="color:#fff;font-weight:700;margin:0 0 12px;font-size:15px;">What's coming your way:</p>
-                  <p style="color:#aaa;margin:6px 0;font-size:14px;">🎁 Free 3-Can Trial Pack (Free Shipping)</p>
                   <p style="color:#aaa;margin:6px 0;font-size:14px;">💸 25% Launch Discount code sent to this email</p>
                   <p style="color:#aaa;margin:6px 0;font-size:14px;">⚡ Exclusive early notifications for flavor drops</p>
                 </div>
