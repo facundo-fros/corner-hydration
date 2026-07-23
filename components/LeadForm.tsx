@@ -210,7 +210,7 @@ export default function LeadForm() {
               id="city"
               name="city"
               className="form-input"
-              placeholder="e.g. Barcelona"
+              placeholder="e.g. London"
               value={formData.city}
               onChange={handleChange}
               required
@@ -224,7 +224,7 @@ export default function LeadForm() {
               id="country"
               name="country"
               className="form-input"
-              placeholder="e.g. Spain"
+              placeholder="e.g. UK"
               value={formData.country}
               onChange={handleChange}
               required
@@ -233,7 +233,7 @@ export default function LeadForm() {
           </div>
         </div>
 
-        <div className="checkbox-group-label">I want to request:</div>
+        <div className="checkbox-group-label">I agree to receive:</div>
 
         <label className="checkbox-item" htmlFor="freeSamples">
           <input
