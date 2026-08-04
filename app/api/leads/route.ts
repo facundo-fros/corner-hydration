@@ -2,8 +2,39 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createLead } from '@/lib/firestore/leads';
 import { sendAdminLeadNotification, sendUserConfirmationEmail } from '@/lib/email/mailer';
 
+// In-memory rate limiting map for edge/node runtime (5 attempts per IP per hour)
+const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
+
+function checkRateLimit(ip: string): boolean {
+  const now = Date.now();
+  const limitWindow = 60 * 60 * 1000; // 1 hour
+  const maxRequests = 5;
+
+  const current = rateLimitMap.get(ip);
+  if (!current || now > current.resetAt) {
+    rateLimitMap.set(ip, { count: 1, resetAt: now + limitWindow });
+    return true;
+  }
+
+  if (current.count >= maxRequests) {
+    return false;
+  }
+
+  current.count += 1;
+  return true;
+}
+
 export async function POST(req: NextRequest) {
   try {
+    // 0. Rate limiting check
+    const clientIp = req.headers.get('x-forwarded-for')?.split(',')[0] || req.headers.get('x-real-ip') || 'unknown-ip';
+    if (clientIp !== 'unknown-ip' && !checkRateLimit(clientIp)) {
+      return NextResponse.json(
+        { error: 'Too many requests from this IP address. Please try again in an hour.' },
+        { status: 429 }
+      );
+    }
+
     const body = await req.json();
     
     const { name, email, phone, location, interests, source, recaptchaToken } = body;
@@ -15,6 +46,7 @@ export async function POST(req: NextRequest) {
         { status: 400 }
       );
     }
+
 
     const secretKey = process.env.RECAPTCHA_SECRET_KEY;
     if (!secretKey) {

@@ -294,7 +294,15 @@ export default function LeadForm() {
         >
           {loading ? <span className="spinner" id="form-spinner"></span> : 'Claim Early Access & Samples'}
         </button>
+
+        <p className="form-legal-notice">
+          By submitting this form, you agree to our{' '}
+          <a href="/legal/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a> and{' '}
+          <a href="/legal/terms" target="_blank" rel="noopener noreferrer">Terms of Service</a>. 
+          You can unsubscribe at any time using the link in our emails.
+        </p>
       </form>
     </div>
+
   );
 }

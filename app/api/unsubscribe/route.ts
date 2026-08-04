@@ -30,14 +30,23 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    // Delete subscription record to unsubscribe (or update status flag if desired)
+    // Mark lead as unsubscribed (soft-delete for GDPR audit trail compliance)
     const docId = leadSnap.docs[0].id;
-    await leadsCollection.doc(docId).delete();
+    await leadsCollection.doc(docId).update({
+      unsubscribed: true,
+      unsubscribedAt: new Date().toISOString(),
+      interests: {
+        freeSamples: false,
+        launchDiscounts: false,
+        productUpdates: false,
+      },
+    });
 
     return NextResponse.json(
-      { success: true, message: 'You have been successfully unsubscribed from early access mailings.' },
+      { success: true, message: 'You have been successfully unsubscribed from CORNER Hydration communications.' },
       { status: 200 }
     );
+
   } catch (error: any) {
     console.error('Unsubscribe API Route Error:', error);
     return NextResponse.json(
