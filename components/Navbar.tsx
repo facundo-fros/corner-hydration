@@ -1,12 +1,21 @@
 import React from 'react';
+import Image from 'next/image';
 
 export default function Navbar() {
   return (
     <header className="navbar-header">
       <div className="container navbar-container">
         <a href="#" className="logo-link">
-          CORNER<span className="logo-dot"></span>
+          <Image
+            src="/logo-corner.jpeg"
+            alt="CORNER Hydration Logo"
+            width={140}
+            height={36}
+            className="navbar-logo-img"
+            priority
+          />
         </a>
+
         <nav aria-label="Main Navigation">
           <ul className="nav-links">
             <li>

@@ -13,7 +13,9 @@ export default function LeadForm() {
     country: '',
     freeSamples: true,
     launchDiscounts: true,
+    productUpdates: true,
   });
+
 
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
@@ -49,7 +51,7 @@ export default function LeadForm() {
       return;
     }
 
-    if (!formData.freeSamples && !formData.launchDiscounts) {
+    if (!formData.freeSamples && !formData.launchDiscounts && !formData.productUpdates) {
       setMessage({ type: 'error', text: 'Please select at least one early access interest option.' });
       setLoading(false);
       return;
@@ -92,6 +94,7 @@ export default function LeadForm() {
           interests: {
             freeSamples: formData.freeSamples,
             launchDiscounts: formData.launchDiscounts,
+            productUpdates: formData.productUpdates,
           },
           source: 'landing-page',
           recaptchaToken, // Sent securely to the server
@@ -116,6 +119,7 @@ export default function LeadForm() {
           country: '',
           freeSamples: true,
           launchDiscounts: true,
+          productUpdates: true,
         });
       } else {
         setMessage({
@@ -233,7 +237,7 @@ export default function LeadForm() {
           </div>
         </div>
 
-        <div className="checkbox-group-label">I agree to receive:</div>
+        <div className="checkbox-group-label">I AGREE TO RECEIVE:</div>
 
         <label className="checkbox-item" htmlFor="freeSamples">
           <input
@@ -246,7 +250,7 @@ export default function LeadForm() {
             disabled={loading}
           />
           <span className="checkbox-label">
-            Free pre-launch trial sample pack
+            Sample opportunities & trial offers
           </span>
         </label>
 
@@ -261,9 +265,26 @@ export default function LeadForm() {
             disabled={loading}
           />
           <span className="checkbox-label">
-            Future launch discounts, updates, and early shop access
+            Exclusive launch discounts & early shop access
           </span>
         </label>
+
+        <label className="checkbox-item" htmlFor="productUpdates">
+          <input
+            type="checkbox"
+            id="productUpdates"
+            name="productUpdates"
+            className="checkbox-input"
+            checked={formData.productUpdates}
+            onChange={handleChange}
+            disabled={loading}
+          />
+          <span className="checkbox-label">
+            Weekly newsletter, product news & updates
+          </span>
+        </label>
+
+
 
         <button
           type="submit"

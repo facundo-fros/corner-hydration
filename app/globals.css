@@ -1,34 +1,42 @@
-/* Design System - Corner Hydration Landing Page MVP */
+/* Design System - Corner Hydration Landing Page */
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@700;800;900&display=swap');
 
 :root {
-  /* Fonts */
+  /* Fonts - Brand Guidelines: Headings = Montserrat Bold, Body = Inter */
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-display: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-display: 'Montserrat', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 
-  /* Colors */
-  --color-bg-base: #0B0B0C;
-  --color-bg-surface: rgba(22, 22, 25, 0.75);
-  --color-bg-card: rgba(30, 30, 35, 0.5);
-  --color-border: rgba(255, 255, 255, 0.08);
-  --color-border-hover: rgba(0, 255, 204, 0.3);
+  /* Primary Colours - Brand Guidelines */
+  --color-bg-base: #0B0B0B;        /* Performance Black */
+  --color-text-primary: #FFFFFF;   /* Pure White */
+  --color-primary: #00AEEF;        /* Corner Blue */
+  --color-primary-hover: #0093C7;  /* Corner Blue Hover */
+  --color-bg-steel: #2A2A2A;       /* Steel Grey */
+  --color-bg-light: #E9ECEF;       /* Light Grey */
   
-  --color-primary: #00FFCC; /* Electric Neon Green */
-  --color-secondary: #00E5FF; /* Cyan */
-  --color-coral: #FF3E6C; /* Punchy Accent Coral */
+  /* Text Colours */
+  --color-text-dark-bg: #D6D6D6;   /* Body text on dark backgrounds */
+  --color-text-light-bg: #2B2B2B;  /* Body text on light backgrounds */
+  --color-text-muted: #8A8A8A;     /* Muted text */
+
+  /* Flavour Colours */
+  --flavour-watermelon: #39B54A;
+  --flavour-blue-raspberry: #007BFF;
+  --flavour-fruit-punch: #E3202A;
+  --flavour-grape: #6F2DBD;
+
+  /* Surface & Borders */
+  --color-bg-surface: #141414;
+  --color-bg-card: #2A2A2A;
+  --color-border: #2A2A2A;
+  --color-border-light: rgba(255, 255, 255, 0.12);
+  --color-border-hover: #00AEEF;
+
+  --gradient-glow: 0 0 25px rgba(0, 174, 239, 0.25);
+  --gradient-glow-hover: 0 0 45px rgba(0, 174, 239, 0.45);
   
-  --color-text-primary: #FFFFFF;
-  --color-text-secondary: #A1A1AA;
-  --color-text-muted: #71717A;
-  
-  --gradient-primary: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
-  --gradient-dark: linear-gradient(180deg, rgba(22, 22, 25, 0) 0%, #0B0B0C 100%);
-  --gradient-glow: 0 0 30px rgba(0, 255, 204, 0.25);
-  --gradient-glow-hover: 0 0 50px rgba(0, 255, 204, 0.45);
-  
-  --glass-blur: backdrop-filter: blur(12px);
-  --transition-smooth: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  --transition-smooth: all 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
   --transition-fast: all 0.15s ease;
 }
 
@@ -59,8 +67,8 @@ body {
   left: 20%;
   width: 50vw;
   height: 50vw;
-  background: radial-gradient(circle, rgba(0, 255, 204, 0.08) 0%, rgba(0, 229, 255, 0.02) 70%, transparent 100%);
-  filter: blur(80px);
+  background: radial-gradient(circle, rgba(0, 174, 239, 0.1) 0%, transparent 70%);
+  filter: blur(90px);
   pointer-events: none;
   z-index: 0;
 }
@@ -71,22 +79,23 @@ body {
   right: -10%;
   width: 45vw;
   height: 45vw;
-  background: radial-gradient(circle, rgba(255, 62, 108, 0.04) 0%, rgba(0, 255, 204, 0.01) 60%, transparent 100%);
+  background: radial-gradient(circle, rgba(0, 174, 239, 0.05) 0%, transparent 70%);
   filter: blur(100px);
   pointer-events: none;
   z-index: 0;
 }
 
-/* Typography */
+/* Typography - Montserrat Bold for Headings */
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-display);
   font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+  color: #FFFFFF;
 }
 
 p {
-  color: var(--color-text-secondary);
+  color: var(--color-text-dark-bg);
   line-height: 1.6;
   font-size: 1.05rem;
 }
@@ -107,9 +116,7 @@ p {
 }
 
 .text-gradient {
-  background: var(--gradient-primary);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: #00AEEF;
 }
 
 /* Header & Navigation Styles */
@@ -120,9 +127,9 @@ p {
   width: 100%;
   z-index: 100;
   border-bottom: 1px solid var(--color-border);
-  background: rgba(11, 11, 12, 0.75);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: rgba(11, 11, 11, 0.9);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   transition: var(--transition-smooth);
 }
 
@@ -137,18 +144,22 @@ p {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  font-family: var(--font-display);
-  font-weight: 900;
-  font-size: 1.5rem;
   text-decoration: none;
-  color: var(--color-text-primary);
 }
+
+.navbar-logo-img {
+  height: 38px;
+  width: auto;
+  object-fit: contain;
+  border-radius: 4px;
+}
+
 
 .logo-dot {
   width: 8px;
   height: 8px;
-  background: var(--gradient-primary);
-  border-radius: 50%;
+  background: var(--color-primary);
+  border-radius: 2px; /* Sharp clinical edge */
   display: inline-block;
   box-shadow: 0 0 10px var(--color-primary);
 }
@@ -161,13 +172,13 @@ p {
 
 @media (max-width: 768px) {
   .nav-links {
-    display: none; /* Hide on mobile for MVP simplicity */
+    display: none;
   }
 }
 
 .nav-link {
   text-decoration: none;
-  color: var(--color-text-secondary);
+  color: var(--color-text-dark-bg);
   font-size: 0.95rem;
   font-weight: 500;
   transition: var(--transition-fast);
@@ -177,29 +188,34 @@ p {
   color: var(--color-primary);
 }
 
-/* Buttons */
+/* Buttons - Brand Guidelines (Sharp / Clean Edges) */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0.75rem 1.5rem;
-  border-radius: 9999px;
+  padding: 0.85rem 1.85rem;
+  border-radius: 4px; /* Sharp clean edges per guidelines */
   font-size: 0.95rem;
-  font-weight: 600;
+  font-weight: 700;
+  font-family: var(--font-display);
   text-decoration: none;
   cursor: pointer;
   transition: var(--transition-smooth);
-  border: none;
+  border: 1px solid transparent;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
 }
 
 .btn-primary {
-  background: var(--gradient-primary);
-  color: #000000;
+  background: var(--color-primary); /* #00AEEF */
+  color: #FFFFFF;                   /* White */
+  border-color: var(--color-primary);
   box-shadow: var(--gradient-glow);
 }
 
 .btn-primary:hover {
-  transform: translateY(-2px);
+  background: var(--color-primary-hover); /* #0093C7 */
+  border-color: var(--color-primary-hover);
   box-shadow: var(--gradient-glow-hover);
 }
 
@@ -208,16 +224,16 @@ p {
 }
 
 .btn-secondary {
-  background: rgba(255, 255, 255, 0.05);
-  color: var(--color-text-primary);
-  border: 1px solid var(--color-border);
+  background: transparent;
+  color: #FFFFFF;
+  border: 1px solid #FFFFFF;
 }
 
 .btn-secondary:hover {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.2);
-  transform: translateY(-2px);
+  background: #FFFFFF;
+  color: #000000;
 }
+
 
 /* Hero Section */
 .hero-wrapper {
@@ -571,13 +587,11 @@ p {
 }
 
 .form-card {
-  background: var(--color-bg-surface);
+  background: var(--color-bg-card);
   border: 1px solid var(--color-border);
-  border-radius: 24px;
+  border-radius: 8px; /* Sharp clinical feel */
   padding: 3rem;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
   position: relative;
 }
 
@@ -611,17 +625,18 @@ p {
 .form-label {
   font-size: 0.85rem;
   font-weight: 600;
+  font-family: var(--font-display);
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: var(--color-text-secondary);
+  color: var(--color-text-dark-bg);
 }
 
 .form-input {
-  background: rgba(0, 0, 0, 0.3);
-  border: 1px solid var(--color-border);
-  color: #fff;
+  background: #141414;
+  border: 1px solid #333333;
+  color: #FFFFFF;
   padding: 0.85rem 1.2rem;
-  border-radius: 12px;
+  border-radius: 4px; /* Sharp edge */
   font-family: var(--font-sans);
   font-size: 0.95rem;
   transition: var(--transition-fast);
@@ -630,9 +645,9 @@ p {
 
 .form-input:focus {
   outline: none;
-  border-color: var(--color-primary);
-  box-shadow: 0 0 10px rgba(0, 255, 204, 0.15);
-  background: rgba(0, 0, 0, 0.5);
+  border-color: var(--color-primary); /* Corner Blue #00AEEF */
+  box-shadow: 0 0 10px rgba(0, 174, 239, 0.25);
+  background: #181818;
 }
 
 .form-input::placeholder {
@@ -643,9 +658,10 @@ p {
 .checkbox-group-label {
   font-size: 0.85rem;
   font-weight: 600;
+  font-family: var(--font-display);
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: var(--color-text-secondary);
+  color: var(--color-text-dark-bg);
   margin-bottom: 0.75rem;
   margin-top: 1.5rem;
 }
@@ -664,12 +680,12 @@ p {
   accent-color: var(--color-primary);
   width: 1.1rem;
   height: 1.1rem;
-  border-radius: 4px;
+  border-radius: 2px;
 }
 
 .checkbox-label {
   font-size: 0.9rem;
-  color: var(--color-text-secondary);
+  color: var(--color-text-dark-bg);
   line-height: 1.4;
   user-select: none;
 }
@@ -677,12 +693,12 @@ p {
 .form-submit-btn {
   width: 100%;
   margin-top: 1.5rem;
-  padding: 0.9rem 2rem;
+  padding: 0.95rem 2rem;
 }
 
 /* Form Message Banners */
 .form-message {
-  border-radius: 12px;
+  border-radius: 4px;
   padding: 1rem 1.25rem;
   font-size: 0.95rem;
   line-height: 1.4;
@@ -693,20 +709,20 @@ p {
 }
 
 .form-message-success {
-  background: rgba(0, 255, 204, 0.06);
-  border: 1px solid rgba(0, 255, 204, 0.3);
+  background: rgba(0, 174, 239, 0.08);
+  border: 1px solid rgba(0, 174, 239, 0.3);
   color: var(--color-primary);
 }
 
 .form-message-error {
-  background: rgba(255, 62, 108, 0.06);
-  border: 1px solid rgba(255, 62, 108, 0.3);
-  color: var(--color-coral);
+  background: rgba(227, 32, 42, 0.08);
+  border: 1px solid rgba(227, 32, 42, 0.3);
+  color: #E3202A;
 }
 
 /* Footer Section */
 .footer {
-  background-color: #060607;
+  background-color: #080808;
   border-top: 1px solid var(--color-border);
   padding: 5rem 0 3rem 0;
   position: relative;
@@ -741,6 +757,7 @@ p {
 .footer-title {
   font-size: 0.9rem;
   font-weight: 600;
+  font-family: var(--font-display);
   text-transform: uppercase;
   letter-spacing: 0.1em;
   color: var(--color-text-primary);
@@ -756,7 +773,7 @@ p {
 
 .footer-link {
   text-decoration: none;
-  color: var(--color-text-secondary);
+  color: var(--color-text-dark-bg);
   font-size: 0.9rem;
   transition: var(--transition-fast);
 }
@@ -776,16 +793,16 @@ p {
   justify-content: center;
   width: 38px;
   height: 38px;
-  border-radius: 50%;
+  border-radius: 4px;
   background: rgba(255, 255, 255, 0.03);
   border: 1px solid var(--color-border);
-  color: var(--color-text-secondary);
+  color: var(--color-text-dark-bg);
   transition: var(--transition-fast);
   text-decoration: none;
 }
 
 .social-icon-btn:hover {
-  background: rgba(0, 255, 204, 0.08);
+  background: rgba(0, 174, 239, 0.08);
   border-color: var(--color-primary);
   color: var(--color-primary);
 }
@@ -853,9 +870,9 @@ p {
 .spinner {
   width: 20px;
   height: 20px;
-  border: 2.5px solid rgba(0,0,0,0.1);
+  border: 2.5px solid rgba(255,255,255,0.3);
   border-radius: 50%;
-  border-top-color: #000;
+  border-top-color: #FFF;
   animation: spin 0.8s linear infinite;
   display: inline-block;
 }
@@ -875,7 +892,7 @@ p {
   justify-content: center;
   align-items: center;
   padding: 3rem 1.5rem;
-  background-color: #060607;
+  background-color: var(--color-bg-base);
 }
 
 .moodboard-bg-grid {
@@ -906,8 +923,8 @@ p {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 0.18; /* Subtle details emerging from black background */
-  filter: grayscale(10%) contrast(115%) brightness(90%);
+  opacity: 0.18;
+  filter: grayscale(15%) contrast(110%) brightness(85%);
 }
 
 .moodboard-overlay {
@@ -916,7 +933,7 @@ p {
   left: 0;
   width: 100%;
   height: 100%;
-  background: radial-gradient(circle at center, rgba(11, 11, 12, 0.4) 0%, rgba(11, 11, 12, 0.95) 100%);
+  background: radial-gradient(circle at center, rgba(11, 11, 11, 0.4) 0%, rgba(11, 11, 11, 0.95) 100%);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   z-index: 2;
@@ -928,11 +945,11 @@ p {
   z-index: 10;
   width: 100%;
   max-width: 580px;
-  background: rgba(18, 18, 20, 0.82);
+  background: rgba(20, 20, 20, 0.92);
   border: 1px solid var(--color-border);
-  border-radius: 28px;
+  border-radius: 8px; /* Sharp clinical style */
   padding: 3rem;
-  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.7), 0 0 50px rgba(0, 255, 204, 0.05);
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.8), 0 0 40px rgba(0, 174, 239, 0.08);
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
   margin: auto;
@@ -951,17 +968,24 @@ p {
 }
 
 .overlay-brand {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 0.5rem;
-  font-family: var(--font-display);
-  font-weight: 900;
-  font-size: 1.8rem;
-  letter-spacing: -0.02em;
-  text-decoration: none;
-  color: var(--color-text-primary);
-  margin-bottom: 0.75rem;
+  justify-content: center;
+  margin-bottom: 0.5rem;
+  width: 100%;
 }
+
+.overlay-logo-img {
+  height: 240px;
+  max-width: 100%;
+  width: auto;
+  object-fit: contain;
+  mix-blend-mode: screen; /* Blends dark JPEG background away leaving crisp logo mark */
+  filter: contrast(120%) brightness(110%);
+}
+
+
+
 
 .overlay-title {
   font-size: 1.8rem;
@@ -971,7 +995,7 @@ p {
 
 .overlay-desc {
   font-size: 0.95rem;
-  color: var(--color-text-secondary);
+  color: var(--color-text-dark-bg);
   line-height: 1.5;
 }
 
@@ -980,11 +1004,12 @@ p {
   flex-direction: column;
   gap: 0.75rem;
   margin: 1.5rem 0 2rem 0;
-  background: rgba(0, 255, 204, 0.03);
-  border: 1px solid rgba(0, 255, 204, 0.08);
-  border-radius: 14px;
+  background: rgba(0, 174, 239, 0.04);
+  border: 1px solid rgba(0, 174, 239, 0.15);
+  border-radius: 4px;
   padding: 1.25rem;
 }
+
 
 .overlay-perk-item {
   display: flex;

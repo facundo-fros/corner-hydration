@@ -56,7 +56,9 @@ export async function createLead(leadData: Omit<Lead, 'id' | 'createdAt'>): Prom
     interests: {
       freeSamples: !!leadData.interests.freeSamples,
       launchDiscounts: !!leadData.interests.launchDiscounts,
+      productUpdates: !!leadData.interests.productUpdates,
     },
+
     createdAt: new Date().toISOString(),
     source: leadData.source || 'landing-page',
   };

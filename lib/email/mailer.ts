@@ -22,7 +22,7 @@ interface LeadEmailData {
   email: string;
   phone?: string;
   location: { city: string; country: string };
-  interests: { freeSamples: boolean; launchDiscounts: boolean };
+  interests: { freeSamples: boolean; launchDiscounts: boolean; productUpdates?: boolean };
 }
 
 // ---------------------------------------------------------------------------
@@ -30,11 +30,13 @@ interface LeadEmailData {
 // ---------------------------------------------------------------------------
 function buildAdminEmail(lead: LeadEmailData): string {
   const interestList = [
-    lead.interests.freeSamples ? '🎁 Free pre-launch trial sample pack' : null,
-    lead.interests.launchDiscounts ? '💸 Future launch discounts & early shop access' : null,
+    lead.interests.freeSamples ? '🎁 Sample opportunities & trial offers' : null,
+    lead.interests.launchDiscounts ? '💸 Exclusive launch discounts & early shop access' : null,
+    lead.interests.productUpdates ? '📧 Weekly newsletter, product news & updates' : null,
   ]
     .filter(Boolean)
     .join('<br/>');
+
 
   return `
     <!DOCTYPE html>

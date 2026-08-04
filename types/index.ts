@@ -10,10 +10,12 @@ export interface Lead {
   interests: {
     freeSamples: boolean;
     launchDiscounts: boolean;
+    productUpdates?: boolean;
   };
   createdAt: string; // ISO string format
   source: string; // e.g., "landing-page"
 }
+
 
 export interface Product {
   id: string;
