@@ -1,6 +1,8 @@
-/* Design System - Corner Hydration Landing Page */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@700;800;900&display=swap');
+/* Design System - Corner Hydration Landing Page */
 
 :root {
   /* Fonts - Brand Guidelines: Headings = Montserrat Bold, Body = Inter */
@@ -1042,4 +1044,46 @@ p {
   color: var(--color-primary);
   flex-shrink: 0;
 }
+
+/* Custom Helper Utilities for V2 Continuous Performance Black Landing */
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-sans {
+  font-family: var(--font-sans);
+}
+
+.bg-performance-black {
+  background-color: #0B0B0B;
+}
+
+.border-steel-grey {
+  border-color: #2A2A2A;
+}
+
+.text-corner-blue {
+  color: #00AEEF;
+}
+
+.bg-corner-blue {
+  background-color: #00AEEF;
+}
+
+.hover-border-watermelon:hover {
+  border-color: #39B54A !important;
+}
+
+.hover-border-blue-raspberry:hover {
+  border-color: #007BFF !important;
+}
+
+.glow-blue {
+  box-shadow: 0 0 30px rgba(0, 174, 239, 0.15);
+}
+
+.glow-blue-hover:hover {
+  box-shadow: 0 0 30px rgba(0, 174, 239, 0.35);
+}
+
 

@@ -2,17 +2,15 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'CORNER | Clean Hydration & Endless Energy',
-  description: 'Zero sugar, 100% natural fruit electrolytes, green coffee bean caffeine and nootropics. Request your free trial pack and unlock pre-launch access.',
+  title: 'CORNER™ | Built Between Rounds',
+  description: 'Science-backed clinical hydration engineered for peak physical and mental performance. Zero sugar, optimal electrolytes, and clinical recovery.',
   keywords: [
-    'energy drink',
-    'hydration drink',
-    'electrolytes',
-    'nootropics',
-    'organic caffeine',
-    'clean energy',
-    'pre-launch samples',
-    'zero sugar energy',
+    'Corner Hydration',
+    'Built Between Rounds',
+    'Clinical Hydration',
+    'Electrolytes',
+    'Performance Hydration',
+    'Zero Sugar Energy',
   ],
   authors: [{ name: 'Corner Hydration Team' }],
 };
@@ -23,9 +21,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" className="bg-[#0B0B0B] text-[#D6D6D6] overflow-x-hidden">
       <head>
-        <meta name="apple-mobile-web-app-title" content="Corner Hydration" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
@@ -33,10 +30,9 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body>
+      <body className="bg-[#0B0B0B] text-[#D6D6D6] antialiased min-h-screen overflow-x-hidden rounded-none">
         {children}
       </body>
     </html>
   );
 }
-

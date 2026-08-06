@@ -41,8 +41,6 @@ export default function Home() {
             />
           </div>
 
-
-
           <h1 className="overlay-title">Pre-Launch Early Access</h1>
           <p className="overlay-desc">
             Welcome to Corner Hydration LTD, where your performance is taken seriously! Join our waiting list for the latest news &amp; offers to our Premium science backed Hydration support.

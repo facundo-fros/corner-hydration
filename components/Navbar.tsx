@@ -7,11 +7,11 @@ export default function Navbar() {
       <div className="container navbar-container">
         <a href="#" className="logo-link">
           <Image
-            src="/logo-corner.jpeg"
+            src="/logo-corner-transparent.png"
             alt="CORNER Hydration Logo"
-            width={140}
-            height={36}
-            className="navbar-logo-img"
+            width={400}
+            height={120}
+            className="h-20 md:h-28 w-auto object-contain rounded-none drop-shadow-[0_0_15px_rgba(255,255,255,0.15)]"
             priority
           />
         </a>

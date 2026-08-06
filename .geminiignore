@@ -1,0 +1,63 @@
+# .geminiignore - FinOps & Context Window Optimization for CORNER™ Next.js / 3D Project
+# Enforces strict boundaries to prevent Antigravity IDE from scanning heavy assets, build caches, and locked files.
+
+# 1. Heavy Dependencies & Native Package Caches
+node_modules/
+.npm/
+.yarn/
+.pnpm-store/
+
+# 2. Next.js & Webpack Build Outputs (Extremely verbose, zero prompt value)
+.next/
+out/
+build/
+dist/
+.open-next/
+
+# 3. Large Static Media, Video, and 3D Assets (WebGL assets that must NOT be parsed as text)
+public/models/
+public/images/
+public/videos/
+*.glb
+*.gltf
+*.bin
+*.png
+*.jpg
+*.jpeg
+*.svg
+*.webp
+*.mp4
+*.webm
+
+# 4. Git Internal Directories & Local Environment Configuration Files (Security & FinOps)
+.git/
+.env
+.env.local
+.env.development
+.env.production
+.env.test
+.env*.local
+
+# 5. Lockfiles (Can contain 10,000+ lines of redundant dependency maps)
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+bun.lockb
+
+# 6. IDE Logs, Cache Folders, & System Metadata
+.eslintcache
+.stylelintcache
+.tsbuildinfo
+.cache/
+.sass-cache/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.DS_Store
+Thumbs.db
+
+# 7. Local Agent/AAS Playbook Repositories (Prevent infinite recursive loops if cloning the whole catalog)
+.agents/
+.gemini/
+aas-stack.json
+aas-selection-evidence.json
