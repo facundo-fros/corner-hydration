@@ -44,103 +44,98 @@ export default function FlavorShowcase({ onFlavorHover }: FlavorShowcaseProps) {
   ];
 
   return (
-    <section
-      id="flavor-showcase"
-      className="relative w-full py-32 md:py-48 px-6 md:px-16 lg:px-24 bg-transparent z-10"
-    >
-      <div className="max-w-7xl mx-auto flex flex-col space-y-16">
-        {/* Section Header */}
-        <div className="flex flex-col items-start space-y-4 max-w-3xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 border border-[#2A2A2A] text-xs font-mono uppercase tracking-widest text-[#00AEEF] rounded-none">
-            <span>RD 3</span>
-            <span className="text-[#8A8A8A]">//</span>
-            <span>FLAVOR PROFILE</span>
-          </div>
-
-          <h2 className="text-4xl sm:text-5xl md:text-6xl font-black tracking-tight text-[#FFFFFF] font-display uppercase">
-            DYNAMIC LAUNCH <br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#39B54A] to-[#007BFF]">
-              FLAVORS
-            </span>
-          </h2>
-
-          <p className="text-base md:text-lg text-[#D6D6D6] font-normal leading-relaxed">
-            Zero sugar. Zero artificial dyes. Crafted exclusively with organic fruit essences for clean taste between rounds.
-          </p>
+    <div className="max-w-7xl w-full mx-auto flex flex-col items-start text-left my-auto z-10 py-4">
+      {/* Left-Aligned Text Header Container */}
+      <div className="flex flex-col items-start space-y-3 max-w-xl w-full mb-6">
+        <div className="inline-flex items-center gap-2 px-3 py-1 border border-[#2A2A2A] text-xs font-mono uppercase tracking-widest text-[#00AEEF] rounded-none">
+          <span>RD 3</span>
+          <span className="text-[#8A8A8A]">//</span>
+          <span>FLAVOR PROFILE</span>
         </div>
 
-        {/* 2-Column Flavor Showcase Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          {flavors.map((flavor) => {
-            const isSelected = activeFlavor === flavor.id;
+        <h2 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-[#FFFFFF] font-display uppercase leading-tight">
+          DYNAMIC LAUNCH <br />
+          <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#39B54A] to-[#007BFF]">
+            FLAVORS
+          </span>
+        </h2>
 
-            return (
-              <div
-                key={flavor.id}
-                onMouseEnter={() => handleSelect(flavor.id as 'watermelon' | 'blue-raspberry')}
-                className={`relative bg-transparent border p-8 md:p-12 flex flex-col justify-between space-y-8 rounded-none cursor-pointer transition-all duration-300 ${
-                  isSelected ? flavor.activeBorderClass : 'border-[#2A2A2A]'
-                } ${flavor.hoverBorderClass}`}
-                style={{
-                  boxShadow: isSelected ? `0 0 35px ${flavor.accentColor}20` : 'none',
-                }}
-              >
-                {/* Header Info */}
-                <div className="flex flex-col space-y-6">
-                  <div className="flex items-center justify-between">
-                    <span
-                      className="text-xs font-mono font-bold uppercase tracking-widest px-3 py-1 border rounded-none"
-                      style={{
-                        borderColor: flavor.accentColor,
-                        color: flavor.accentColor,
-                      }}
-                    >
-                      {flavor.badge}
-                    </span>
-
-                    <span className="text-xs font-mono text-[#8A8A8A] uppercase">
-                      LAUNCH EDITION
-                    </span>
-                  </div>
-
-                  <div>
-                    <h3 className="text-3xl sm:text-4xl font-black tracking-wide text-[#FFFFFF] font-display uppercase">
-                      {flavor.name}
-                    </h3>
-                    <p
-                      className="text-xs font-mono tracking-widest uppercase mt-2 font-bold"
-                      style={{ color: flavor.accentColor }}
-                    >
-                      {flavor.tagline}
-                    </p>
-                  </div>
-
-                  <p className="text-sm md:text-base text-[#D6D6D6] leading-relaxed font-sans">
-                    {flavor.description}
-                  </p>
-                </div>
-
-                {/* Key Flavor Notes */}
-                <div className="pt-6 border-t border-[#2A2A2A]">
-                  <p className="text-xs font-mono text-[#8A8A8A] uppercase tracking-widest mb-3">
-                    FORMULA HIGHLIGHTS:
-                  </p>
-                  <ul className="flex flex-wrap gap-2">
-                    {flavor.notes.map((note, idx) => (
-                      <li
-                        key={idx}
-                        className="text-xs font-mono px-3 py-1.5 border border-[#2A2A2A] text-[#D6D6D6] rounded-none"
-                      >
-                        ✓ {note}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            );
-          })}
-        </div>
+        <p className="text-sm md:text-base text-[#D6D6D6] font-normal leading-relaxed">
+          Zero sugar. Zero artificial dyes. Crafted exclusively with organic fruit essences for clean taste between rounds.
+        </p>
       </div>
-    </section>
+
+      {/* Left-Column Cards Placement (Filling layout space left by canister on Right) */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5 max-w-4xl w-full z-10">
+        {flavors.map((flavor) => {
+          const isSelected = activeFlavor === flavor.id;
+
+          return (
+            <div
+              key={flavor.id}
+              onMouseEnter={() => handleSelect(flavor.id as 'watermelon' | 'blue-raspberry')}
+              className={`relative bg-[#0B0B0B]/90 backdrop-blur-md border p-5 md:p-6 flex flex-col justify-between space-y-5 rounded-none cursor-pointer transition-all duration-300 ${
+                isSelected ? flavor.activeBorderClass : 'border-[#2A2A2A]'
+              } ${flavor.hoverBorderClass}`}
+              style={{
+                boxShadow: isSelected ? `0 0 35px ${flavor.accentColor}20` : 'none',
+              }}
+            >
+              {/* Header Info */}
+              <div className="flex flex-col space-y-4">
+                <div className="flex items-center justify-between">
+                  <span
+                    className="text-xs font-mono font-bold uppercase tracking-widest px-3 py-1 border rounded-none bg-[#0B0B0B]"
+                    style={{
+                      borderColor: flavor.accentColor,
+                      color: flavor.accentColor,
+                    }}
+                  >
+                    {flavor.badge}
+                  </span>
+
+                  <span className="text-xs font-mono text-[#8A8A8A] uppercase">
+                    LAUNCH EDITION
+                  </span>
+                </div>
+
+                <div>
+                  <h3 className="text-2xl sm:text-3xl font-black tracking-wide text-[#FFFFFF] font-display uppercase">
+                    {flavor.name}
+                  </h3>
+                  <p
+                    className="text-xs font-mono tracking-widest uppercase mt-2 font-bold"
+                    style={{ color: flavor.accentColor }}
+                  >
+                    {flavor.tagline}
+                  </p>
+                </div>
+
+                <p className="text-xs text-[#D6D6D6] leading-relaxed font-sans">
+                  {flavor.description}
+                </p>
+              </div>
+
+              {/* Key Flavor Notes */}
+              <div className="pt-4 border-t border-[#2A2A2A]">
+                <p className="text-xs font-mono text-[#8A8A8A] uppercase tracking-widest mb-2">
+                  FORMULA HIGHLIGHTS:
+                </p>
+                <ul className="flex flex-wrap gap-2">
+                  {flavor.notes.map((note, idx) => (
+                    <li
+                      key={idx}
+                      className="text-xs font-mono px-2 py-1 border border-[#2A2A2A] text-[#D6D6D6] rounded-none bg-[#0B0B0B]"
+                    >
+                      ✓ {note}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
   );
 }

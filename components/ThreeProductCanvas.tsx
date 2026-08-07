@@ -37,15 +37,15 @@ function CanisterModel({
   useFrame((state) => {
     if (!groupRef.current) return;
 
-    // Smooth lerp position
+    // Smooth lerp position (0.2 for responsive movement)
     targetPos.current.set(...position);
-    groupRef.current.position.lerp(targetPos.current, 0.1);
+    groupRef.current.position.lerp(targetPos.current, 0.2);
 
-    // Smooth lerp rotation
+    // Smooth lerp rotation (0.15 — fast enough to converge, smooth enough to look good)
     targetRot.current.set(rotation[0], rotation[1], rotation[2]);
-    groupRef.current.rotation.x = THREE.MathUtils.lerp(groupRef.current.rotation.x, targetRot.current.x, 0.1);
-    groupRef.current.rotation.y = THREE.MathUtils.lerp(groupRef.current.rotation.y, targetRot.current.y, 0.1);
-    groupRef.current.rotation.z = THREE.MathUtils.lerp(groupRef.current.rotation.z, targetRot.current.z, 0.1);
+    groupRef.current.rotation.x = THREE.MathUtils.lerp(groupRef.current.rotation.x, targetRot.current.x, 0.15);
+    groupRef.current.rotation.y = THREE.MathUtils.lerp(groupRef.current.rotation.y, targetRot.current.y, 0.15);
+    groupRef.current.rotation.z = THREE.MathUtils.lerp(groupRef.current.rotation.z, targetRot.current.z, 0.15);
 
     // Smooth lerp scale
     const currentScale = groupRef.current.scale.x;
