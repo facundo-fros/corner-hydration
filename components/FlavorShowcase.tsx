@@ -6,9 +6,10 @@ import { Plus, ShoppingBag } from 'lucide-react';
 
 interface FlavorShowcaseProps {
   onFlavorHover?: (flavor: 'watermelon' | 'blue-raspberry') => void;
+  customBadge?: string;
 }
 
-export default function FlavorShowcase({ onFlavorHover }: FlavorShowcaseProps) {
+export default function FlavorShowcase({ onFlavorHover, customBadge }: FlavorShowcaseProps) {
   const [activeFlavor, setActiveFlavor] = useState<'watermelon' | 'blue-raspberry'>('watermelon');
   const { addItem } = useCartStore();
 
@@ -53,9 +54,15 @@ export default function FlavorShowcase({ onFlavorHover }: FlavorShowcaseProps) {
       {/* Left-Aligned Text Header Container */}
       <div className="flex flex-col items-start space-y-3 max-w-xl w-full mb-6">
         <div className="inline-flex items-center gap-2 px-3 py-1 border border-[#2A2A2A] text-xs font-mono uppercase tracking-widest text-[#00AEEF] rounded-none">
-          <span>RD 3</span>
-          <span className="text-[#8A8A8A]">//</span>
-          <span>FLAVOR PROFILE</span>
+          {customBadge ? (
+            <span>{customBadge}</span>
+          ) : (
+            <>
+              <span>RD 3</span>
+              <span className="text-[#8A8A8A]">//</span>
+              <span>FLAVOR PROFILE</span>
+            </>
+          )}
         </div>
 
         <h2 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-[#FFFFFF] font-display uppercase leading-tight">

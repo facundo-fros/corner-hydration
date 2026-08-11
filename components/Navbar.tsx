@@ -36,6 +36,16 @@ export default function Navbar() {
               </a>
             </li>
             <li>
+              <a href="/formula" className="nav-link text-white font-bold hover:text-[#00AEEF]">
+                The Formula
+              </a>
+            </li>
+            <li>
+              <a href="/v2" className="nav-link text-[#00AEEF] font-bold">
+                Shop
+              </a>
+            </li>
+            <li>
               <a href="#prelaunch" className="nav-link">
                 Early Access
               </a>

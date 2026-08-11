@@ -4,16 +4,21 @@ import React, { useRef, useState, useEffect } from 'react';
 import Image from 'next/image';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { ShoppingBag } from 'lucide-react';
 import Hero from '@/components/Hero';
 import ClinicalScience from '@/components/ClinicalScience';
 import FlavorShowcase from '@/components/FlavorShowcase';
 import NewsletterSignup from '@/components/NewsletterSignup';
 import Footer from '@/components/Footer';
 import ThreeCanvasWrapper from '@/components/ThreeCanvasWrapper';
+import { useCartStore } from '@/lib/store/cartStore';
 
 export default function V2LandingPage() {
   const [activeFlavor, setActiveFlavor] = useState<'watermelon' | 'blue-raspberry'>('watermelon');
   const [activeRoundText, setActiveRoundText] = useState<string>('01 / 04');
+
+  const { openCart, getItemCount } = useCartStore();
+  const itemCount = getItemCount();
 
   const rootRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -35,6 +40,17 @@ export default function V2LandingPage() {
     scale: 0.58,
   });
 
+  const scrollToR3 = () => {
+    if (typeof window === 'undefined') return;
+    const stageTop = stageRef.current ? stageRef.current.offsetTop : 0;
+    // R3 (Flavor Showcase) is active at progress ~0.58 of the 6500px scroll timeline
+    const targetScroll = stageTop + 6500 * 0.58;
+    window.scrollTo({
+      top: targetScroll,
+      behavior: 'smooth',
+    });
+  };
+
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
@@ -43,16 +59,9 @@ export default function V2LandingPage() {
     const ROTATION_OFFSET = -0.30;
     // Front rotation (Hero face on right, canister at x=2.0)
     const frontRot = Math.PI * 2.5 + ROTATION_OFFSET;
-    // PERSPECTIVE CORRECTION for R2:
-    // Camera is at (0,0,7). Canister moves from x=2.0 (R1) to x=-1.9 (R2).
-    // The viewing angle shifts by atan2(1.9,7) + atan2(2.0,7) ≈ 0.55 rad (31°).
-    // Without this correction, the back label appears rotated ~31° to the left.
     const PERSPECTIVE_CORRECTION = 0.55;
-    // Dramatic 540° spin + perspective correction to back panel on left
     const backRot = frontRot + 3 * Math.PI + PERSPECTIVE_CORRECTION;
-    // Spin back to front face on right for R3 (canister at x=1.8, nearly same angle as R1)
     const midRot = frontRot + 4 * Math.PI;
-    // Full 360° spin to front face on left for R4 (canister at x=-1.9, same perspective as R2)
     const fullSpinRot = frontRot + 6 * Math.PI + PERSPECTIVE_CORRECTION;
 
     const ctx = gsap.context(() => {
@@ -83,9 +92,6 @@ export default function V2LandingPage() {
           onUpdate: (self) => {
             const p = self.progress;
 
-            // =================================================================
-            // FOUR CORNERS SWEEP CONTENT SCHEDULE
-            // =================================================================
             // Round 1 (Hero - Home: Bottom-Left)
             if (p <= 0.16) {
               applyCornerLayer(round1Ref.current, 1, 0, 0, true);
@@ -158,19 +164,14 @@ export default function V2LandingPage() {
               setActiveRoundText('04 / 04');
             }
 
-            // =================================================================
-            // 3D CANISTER MOTION SCHEDULE (Graceful Rotations)
-            // =================================================================
-            // Round 1 (Hero): Right side (x: 2.0)
+            // 3D CANISTER MOTION SCHEDULE
             if (p <= 0.06) {
               setTransform({
                 position: [2.0, FIXED_Y, 0],
                 rotation: [0.02, frontRot, 0],
                 scale: 0.58,
               });
-            }
-            // Round 2 (Clinical Science): 540° spin & left shift (0.06 → 0.26, 20% scroll range)
-            else if (p > 0.06 && p <= 0.26) {
+            } else if (p > 0.06 && p <= 0.26) {
               const canP = (p - 0.06) / 0.20;
               setTransform({
                 position: [
@@ -186,15 +187,12 @@ export default function V2LandingPage() {
                 scale: gsap.utils.interpolate(0.58, 0.78, canP),
               });
             } else if (p > 0.26 && p <= 0.44) {
-              // Clinical Science Hold Stage: resting at backRot on left
               setTransform({
                 position: [-1.9, FIXED_Y, 0],
                 rotation: [0, backRot, 0],
                 scale: 0.78,
               });
-            }
-            // Round 3 (Flavor Showcase): Spin & right shift (0.40 → 0.58, 18% scroll range)
-            else if (p > 0.40 && p <= 0.58) {
+            } else if (p > 0.40 && p <= 0.58) {
               const canP = (p - 0.40) / 0.18;
               setTransform({
                 position: [
@@ -210,15 +208,12 @@ export default function V2LandingPage() {
                 scale: gsap.utils.interpolate(0.78, 0.68, canP),
               });
             } else if (p > 0.58 && p <= 0.69) {
-              // Flavor Showcase Hold Stage: resting facing front on right
               setTransform({
                 position: [1.8, FIXED_Y, 0],
                 rotation: [0.35, midRot, 0],
                 scale: 0.68,
               });
-            }
-            // Round 4 (Early Access Checkout): 360° spin & left shift (0.65 → 0.83, 18% scroll range)
-            else if (p > 0.65 && p <= 0.83) {
+            } else if (p > 0.65 && p <= 0.83) {
               const canP = (p - 0.65) / 0.18;
               setTransform({
                 position: [
@@ -234,7 +229,6 @@ export default function V2LandingPage() {
                 scale: gsap.utils.interpolate(0.68, 0.75, canP),
               });
             } else {
-              // Early Access Checkout Hold Stage: 100% resting facing front on left
               setTransform({
                 position: [-1.9, FIXED_Y, 0],
                 rotation: [0.02, fullSpinRot, 0],
@@ -272,9 +266,35 @@ export default function V2LandingPage() {
               priority
             />
           </div>
-          <div className="hidden md:flex items-center gap-6 text-xs uppercase tracking-widest text-[#8A8A8A]">
-            <span className="text-[#00AEEF]">● PRE-LAUNCH ACCESS</span>
-            <span>// CLINICAL FORMULA</span>
+
+          {/* Action Links & Cart Trigger */}
+          <div className="flex items-center gap-4">
+            <a
+              href="/formula"
+              className="px-4 py-2 bg-[#141414] hover:bg-[#222222] border border-[#2A2A2A] hover:border-[#00AEEF] text-[#D6D6D6] hover:text-[#00AEEF] text-xs font-mono font-extrabold uppercase tracking-widest rounded-none transition-all flex items-center gap-2 group cursor-pointer"
+            >
+              <span>THE FORMULA</span>
+            </a>
+
+            <button
+              onClick={scrollToR3}
+              className="px-4 py-2 bg-[#141414] hover:bg-[#222222] border border-[#2A2A2A] hover:border-[#00AEEF] text-[#00AEEF] hover:text-white text-xs font-mono font-extrabold uppercase tracking-widest rounded-none transition-all flex items-center gap-2 group cursor-pointer shadow-[0_0_15px_rgba(0,174,239,0.15)]"
+            >
+              <span>SHOP</span>
+            </button>
+
+            <button
+              onClick={openCart}
+              className="relative p-2.5 bg-[#141414] border border-[#2A2A2A] hover:bg-[#222222] hover:border-[#00AEEF] text-white rounded-none transition-all flex items-center justify-center group cursor-pointer"
+              aria-label="Open shopping cart"
+            >
+              <ShoppingBag className="w-5 h-5 text-white group-hover:text-[#00AEEF] transition-colors" />
+              {itemCount > 0 && (
+                <span className="absolute -top-2 -right-2 bg-[#00AEEF] text-black font-mono font-black text-[10px] w-5 h-5 flex items-center justify-center rounded-none shadow-[0_0_10px_rgba(0,174,239,0.5)]">
+                  {itemCount}
+                </span>
+              )}
+            </button>
           </div>
         </header>
 
@@ -340,9 +360,30 @@ export default function V2LandingPage() {
           </div>
         </div>
 
-        {/* 6. PERMANENT FIXED BOTTOM FOOTER CUE */}
+        {/* 6. PERMANENT FIXED BOTTOM FOOTER CUE / LEGAL CROSS-FADE */}
         <footer className="w-full flex items-center justify-between text-xs font-mono text-[#8A8A8A] uppercase tracking-widest pt-4 border-t border-[#2A2A2A]/50 z-30">
-          <span>SCROLL TO UNLOCK SCIENCE</span>
+          {activeRoundText === '04 / 04' ? (
+            <div className="flex items-center space-x-3 text-xs text-[#8A8A8A]">
+              <a href="/legal/terms" target="_blank" className="hover:text-[#00AEEF] transition-colors">TERMS</a>
+              <span className="text-[#333]">//</span>
+              <a href="/legal/privacy" target="_blank" className="hover:text-[#00AEEF] transition-colors">PRIVACY</a>
+              <span className="text-[#333]">//</span>
+              <a href="/legal/refunds" target="_blank" className="hover:text-[#00AEEF] transition-colors">REFUNDS</a>
+              <span className="text-[#333]">//</span>
+              <a href="/legal/shipping" target="_blank" className="hover:text-[#00AEEF] transition-colors">SHIPPING</a>
+            </div>
+          ) : (
+            <span>
+              NEXT ROUND <span className="text-[#333]">//</span>{' '}
+              <span className="text-white font-bold">
+                {activeRoundText === '01 / 04'
+                  ? 'CLINICAL SCIENCE'
+                  : activeRoundText === '02 / 04'
+                  ? 'FLAVORS'
+                  : 'EARLY ACCESS'}
+              </span>
+            </span>
+          )}
           <span className="text-[#00AEEF]">↓ {activeRoundText}</span>
         </footer>
       </div>

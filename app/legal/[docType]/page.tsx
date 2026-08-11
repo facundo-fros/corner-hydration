@@ -1,71 +1,103 @@
 import React from 'react';
-import { getLegalDoc } from '@/lib/firestore/legal';
-import { ArrowLeft } from 'lucide-react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { getLegalDoc, LegalDocType } from '@/lib/firestore/legal';
+import { ArrowLeft, ShieldCheck } from 'lucide-react';
 
 interface PageProps {
-  params: Promise<{ docType: 'privacy' | 'terms' | 'cookies' }>;
+  params: Promise<{ docType: string }>;
 }
 
 export async function generateMetadata({ params }: PageProps) {
   const { docType } = await params;
-  const doc = await getLegalDoc(docType);
+  const validDocType: LegalDocType = ['privacy', 'terms', 'refunds', 'shipping', 'cookies'].includes(docType)
+    ? (docType as LegalDocType)
+    : 'terms';
+  const doc = await getLegalDoc(validDocType);
   return {
-    title: `${doc.title} | CORNER Hydration`,
-    description: `Official ${doc.title.toLowerCase()} document for CORNER functional hydration and energy mixes.`,
+    title: `${doc.title} | CORNER™ Hydration`,
+    description: `Official ${doc.title} for CORNER™ high-performance combat athlete hydration.`,
   };
 }
 
 export default async function LegalPage({ params }: PageProps) {
   const { docType } = await params;
-  
-  if (docType !== 'privacy' && docType !== 'terms' && docType !== 'cookies') {
-    return (
-      <div className="locked-landing-wrapper" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '100vh' }}>
-        <div className="overlay-card" style={{ maxWidth: '600px', textAlign: 'center' }}>
-          <h1 className="overlay-title">404 - Document Not Found</h1>
-          <a href="/" className="btn btn-primary" style={{ marginTop: '20px', display: 'inline-block', textDecoration: 'none' }}>Return Home</a>
-        </div>
-      </div>
-    );
-  }
 
-  const doc = await getLegalDoc(docType);
+  const isValid = ['privacy', 'terms', 'refunds', 'shipping', 'cookies'].includes(docType);
+  const validDocType: LegalDocType = isValid ? (docType as LegalDocType) : 'terms';
+  const doc = await getLegalDoc(validDocType);
 
   return (
-    <div className="locked-landing-wrapper" style={{ display: 'block', minHeight: '100vh', padding: '60px 20px', overflowY: 'auto' }}>
-      <div className="moodboard-overlay" style={{ opacity: 0.9 }}></div>
-      
-      <div className="overlay-card" style={{ maxWidth: '800px', margin: '0 auto', textAlign: 'left', background: 'rgba(10, 10, 10, 0.85)', backdropFilter: 'blur(20px)', border: '1px solid rgba(255, 255, 255, 0.08)' }}>
-        <header style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.08)', paddingBottom: '20px', marginBottom: '30px' }}>
-          <a 
-            href="/" 
-            style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', color: '#00e5cc', textDecoration: 'none', fontSize: '14px', marginBottom: '20px', fontWeight: 600 }}
-          >
-            <ArrowLeft size={16} /> Back to Sign Up
-          </a>
+    <main className="min-h-screen bg-[#0B0B0B] text-[#D6D6D6] font-sans selection:bg-[#00AEEF] selection:text-[#0B0B0B] flex flex-col justify-between">
+      {/* Top Header */}
+      <header className="w-full px-6 md:px-16 py-6 border-b border-[#2A2A2A] bg-[#111111]/80 backdrop-blur-md flex items-center justify-between sticky top-0 z-30">
+        <Link href="/v2" className="flex items-center gap-2 group">
+          <Image
+            src="/logo-corner-transparent.png"
+            alt="CORNER™ Hydration Logo"
+            width={320}
+            height={96}
+            className="h-16 w-auto object-contain"
+            priority
+          />
+        </Link>
+
+        <Link
+          href="/v2"
+          className="px-4 py-2 bg-[#141414] hover:bg-[#222222] border border-[#2A2A2A] hover:border-[#00AEEF] text-[#00AEEF] text-xs font-mono font-bold uppercase tracking-widest transition-all flex items-center gap-2"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          <span>RETURN TO STAGE</span>
+        </Link>
+      </header>
+
+      {/* Content Container */}
+      <div className="max-w-4xl w-full mx-auto px-6 py-12 flex-1">
+        <div className="p-6 md:p-10 bg-[#121212] border border-[#2A2A2A] rounded-none shadow-2xl space-y-8">
           
-          <div className="overlay-brand" style={{ marginBottom: '10px' }}>
-            CORNER<span className="logo-dot"></span>
-          </div>
-          <h1 className="overlay-title" style={{ fontSize: '2rem', margin: '10px 0 5px 0' }}>{doc.title}</h1>
-          <p style={{ color: '#666', fontSize: '13px', margin: 0 }}>Last Updated: {doc.lastUpdated}</p>
-        </header>
+          {/* Header Metadata */}
+          <div className="border-b border-[#2A2A2A] pb-6 space-y-3">
+            <div className="inline-flex items-center gap-2 px-3 py-1 border border-[#2A2A2A] text-xs font-mono uppercase tracking-widest text-[#00AEEF] bg-[#141414]">
+              <ShieldCheck className="w-4 h-4 text-[#00AEEF]" />
+              <span>COMPLIANCE &amp; LEGAL TRANSPARENCY</span>
+            </div>
 
-        <article 
-          className="legal-content"
-          style={{ color: '#aaa', fontSize: '15px', lineHeight: '1.8' }}
-          dangerouslySetInnerHTML={{ __html: doc.content }}
-        />
+            <h1 className="text-3xl md:text-5xl font-black text-white font-heading uppercase tracking-tight">
+              {doc.title}
+            </h1>
 
-        <footer style={{ marginTop: '40px', borderTop: '1px solid rgba(255, 255, 255, 0.08)', paddingTop: '20px', display: 'flex', justifyContent: 'space-between', fontSize: '13px' }}>
-          <span style={{ color: '#444' }}>&copy; {new Date().getFullYear()} Corner Hydration</span>
-          <div>
-            <a href="/legal/privacy" style={{ color: '#00e5cc', textDecoration: 'none', marginRight: '15px' }}>Privacy Policy</a>
-            <a href="/legal/terms" style={{ color: '#00e5cc', textDecoration: 'none', marginRight: '15px' }}>Terms &amp; Conditions</a>
-            <a href="/legal/cookies" style={{ color: '#00e5cc', textDecoration: 'none' }}>Cookie Policy</a>
+            <p className="text-xs font-mono text-[#8A8A8A]">
+              LAST REVISED: <span className="text-[#00AEEF] font-bold">{doc.lastUpdated}</span>
+            </p>
           </div>
-        </footer>
+
+          {/* Legal Article Body */}
+          <article
+            className="prose prose-invert max-w-none prose-headings:font-heading prose-headings:uppercase prose-headings:text-white prose-h3:text-lg prose-h3:border-b prose-h3:border-[#2A2A2A] prose-h3:pb-2 prose-p:text-sm prose-p:leading-relaxed prose-p:text-[#D6D6D6] prose-li:text-sm prose-li:text-[#D6D6D6]"
+            dangerouslySetInnerHTML={{ __html: doc.content }}
+          />
+
+          {/* Nav Links Footer inside Card */}
+          <div className="pt-8 border-t border-[#2A2A2A] flex flex-wrap items-center justify-between gap-4 text-xs font-mono text-[#8A8A8A]">
+            <span>&copy; {new Date().getFullYear()} CORNER™ HYDRATION. ALL RIGHTS RESERVED.</span>
+            <div className="flex items-center space-x-4">
+              <Link href="/legal/terms" className="hover:text-[#00AEEF] transition-colors">TERMS</Link>
+              <span className="text-[#333]">//</span>
+              <Link href="/legal/privacy" className="hover:text-[#00AEEF] transition-colors">PRIVACY</Link>
+              <span className="text-[#333]">//</span>
+              <Link href="/legal/refunds" className="hover:text-[#00AEEF] transition-colors">REFUNDS</Link>
+              <span className="text-[#333]">//</span>
+              <Link href="/legal/shipping" className="hover:text-[#00AEEF] transition-colors">SHIPPING</Link>
+            </div>
+          </div>
+
+        </div>
       </div>
-    </div>
+
+      {/* Global Footer */}
+      <footer className="w-full px-6 md:px-16 py-6 border-t border-[#2A2A2A] bg-[#0B0B0B] text-center text-xs font-mono text-[#8A8A8A]">
+        <span>INFORMED SPORT CERTIFIED // WADA COMPLIANT HYDRATION</span>
+      </footer>
+    </main>
   );
 }

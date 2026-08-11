@@ -294,6 +294,17 @@ export const CartDrawer: React.FC = () => {
               </div>
               <span className="uppercase text-[#FFFFFF]">INFORMED SPORT CERTIFIED // DRUG-TESTED & CLINICAL</span>
             </div>
+
+            {/* Drawer Legal Backup Links */}
+            <div className="pt-2 border-t border-[#2A2A2A]/40 flex items-center justify-center space-x-2.5 text-[10px] font-mono text-[#8A8A8A]">
+              <a href="/legal/terms" target="_blank" className="hover:text-[#00AEEF] transition-colors">TERMS</a>
+              <span className="text-[#333]">//</span>
+              <a href="/legal/privacy" target="_blank" className="hover:text-[#00AEEF] transition-colors">PRIVACY</a>
+              <span className="text-[#333]">//</span>
+              <a href="/legal/refunds" target="_blank" className="hover:text-[#00AEEF] transition-colors">REFUNDS</a>
+              <span className="text-[#333]">//</span>
+              <a href="/legal/shipping" target="_blank" className="hover:text-[#00AEEF] transition-colors">SHIPPING</a>
+            </div>
           </div>
         )}
       </div>
