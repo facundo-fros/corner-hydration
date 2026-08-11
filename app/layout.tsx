@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import './globals.css';
+import { CartDrawer } from '@/components/CartDrawer';
 
 export const metadata: Metadata = {
   title: 'CORNER™ | Built Between Rounds',
@@ -32,6 +33,7 @@ export default function RootLayout({
       </head>
       <body className="bg-[#0B0B0B] text-[#D6D6D6] antialiased min-h-screen overflow-x-hidden rounded-none">
         {children}
+        <CartDrawer />
       </body>
     </html>
   );

@@ -1,6 +1,8 @@
 'use client';
 
 import React, { useState } from 'react';
+import { useCartStore } from '@/lib/store/cartStore';
+import { Plus, ShoppingBag } from 'lucide-react';
 
 interface FlavorShowcaseProps {
   onFlavorHover?: (flavor: 'watermelon' | 'blue-raspberry') => void;
@@ -8,6 +10,7 @@ interface FlavorShowcaseProps {
 
 export default function FlavorShowcase({ onFlavorHover }: FlavorShowcaseProps) {
   const [activeFlavor, setActiveFlavor] = useState<'watermelon' | 'blue-raspberry'>('watermelon');
+  const { addItem } = useCartStore();
 
   const handleSelect = (flavorId: 'watermelon' | 'blue-raspberry') => {
     setActiveFlavor(flavorId);
@@ -28,6 +31,7 @@ export default function FlavorShowcase({ onFlavorHover }: FlavorShowcaseProps) {
         'Infused with cold-pressed natural watermelon extract and crisp peppermint leaves. Delivers explosive hydration with zero artificial sweetener aftertaste.',
       notes: ['100% Real Fruit Electrolytes', 'Zero Sugar', 'Organic Mint Extract'],
       badge: 'FLAVOR 01',
+      priceCents: 4500,
     },
     {
       id: 'blue-raspberry',
@@ -40,6 +44,7 @@ export default function FlavorShowcase({ onFlavorHover }: FlavorShowcaseProps) {
         'A sharp, tart blue raspberry blend formulated with essential amino acids and organic caffeine from green coffee beans for sustained peak focus.',
       notes: ['Bio-Available Magnesium', 'L-Theanine Nootropic', 'Natural Berry Extract'],
       badge: 'FLAVOR 02',
+      priceCents: 4500,
     },
   ];
 
@@ -65,7 +70,7 @@ export default function FlavorShowcase({ onFlavorHover }: FlavorShowcaseProps) {
         </p>
       </div>
 
-      {/* Left-Column Cards Placement (Filling layout space left by canister on Right) */}
+      {/* Left-Column Cards Placement */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5 max-w-4xl w-full z-10">
         {flavors.map((flavor) => {
           const isSelected = activeFlavor === flavor.id;
@@ -117,20 +122,44 @@ export default function FlavorShowcase({ onFlavorHover }: FlavorShowcaseProps) {
               </div>
 
               {/* Key Flavor Notes */}
-              <div className="pt-4 border-t border-[#2A2A2A]">
-                <p className="text-xs font-mono text-[#8A8A8A] uppercase tracking-widest mb-2">
-                  FORMULA HIGHLIGHTS:
-                </p>
-                <ul className="flex flex-wrap gap-2">
-                  {flavor.notes.map((note, idx) => (
-                    <li
-                      key={idx}
-                      className="text-xs font-mono px-2 py-1 border border-[#2A2A2A] text-[#D6D6D6] rounded-none bg-[#0B0B0B]"
-                    >
-                      ✓ {note}
-                    </li>
-                  ))}
-                </ul>
+              <div className="pt-4 border-t border-[#2A2A2A] space-y-4">
+                <div>
+                  <p className="text-xs font-mono text-[#8A8A8A] uppercase tracking-widest mb-2">
+                    FORMULA HIGHLIGHTS:
+                  </p>
+                  <ul className="flex flex-wrap gap-2">
+                    {flavor.notes.map((note, idx) => (
+                      <li
+                        key={idx}
+                        className="text-xs font-mono px-2 py-1 border border-[#2A2A2A] text-[#D6D6D6] rounded-none bg-[#0B0B0B]"
+                      >
+                        ✓ {note}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                {/* Add to Cart Action */}
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    addItem({
+                      id: flavor.id,
+                      name: `CORNER™ ${flavor.name}`,
+                      flavor: flavor.name,
+                      priceCents: flavor.priceCents,
+                    });
+                  }}
+                  className="w-full py-3 px-4 bg-[#141414] hover:bg-[#222222] border border-[#2A2A2A] hover:border-[#00AEEF] text-white font-mono text-xs font-bold uppercase tracking-wider rounded-none transition-all flex items-center justify-between group"
+                >
+                  <div className="flex items-center space-x-2">
+                    <ShoppingBag className="w-4 h-4 text-[#00AEEF]" />
+                    <span>ADD TO CART</span>
+                  </div>
+                  <span className="text-[#00AEEF] group-hover:text-white transition-colors">
+                    ${(flavor.priceCents / 100).toFixed(2)} USD
+                  </span>
+                </button>
               </div>
             </div>
           );

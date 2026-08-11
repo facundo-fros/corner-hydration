@@ -1,7 +1,14 @@
+'use client';
+
 import React from 'react';
 import Image from 'next/image';
+import { ShoppingBag } from 'lucide-react';
+import { useCartStore } from '@/lib/store/cartStore';
 
 export default function Navbar() {
+  const { openCart, getItemCount } = useCartStore();
+  const itemCount = getItemCount();
+
   return (
     <header className="navbar-header">
       <div className="container navbar-container">
@@ -35,7 +42,20 @@ export default function Navbar() {
             </li>
           </ul>
         </nav>
-        <div>
+        <div className="flex items-center space-x-4">
+          <button
+            onClick={openCart}
+            className="relative p-2.5 bg-[#141414] border border-[#2A2A2A] hover:bg-[#222222] hover:border-[#00AEEF] text-white rounded-none transition-all flex items-center justify-center group"
+            aria-label="Open shopping cart"
+          >
+            <ShoppingBag className="w-5 h-5 text-white group-hover:text-[#00AEEF] transition-colors" />
+            {itemCount > 0 && (
+              <span className="absolute -top-2 -right-2 bg-[#00AEEF] text-black font-mono font-black text-[10px] w-5 h-5 flex items-center justify-center rounded-none shadow-[0_0_10px_rgba(0,174,239,0.5)]">
+                {itemCount}
+              </span>
+            )}
+          </button>
+
           <a href="#prelaunch" className="btn btn-primary" id="nav-cta-btn">
             Request Sample
           </a>

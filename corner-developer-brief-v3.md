@@ -134,3 +134,43 @@ Requirements:
    - Expose an active flavor state hook (`activeFlavor`, `setActiveFlavor`) on the landing page, and pass it as a prop to your `<ThreeProductCanvas />`.
    - Inside the 3D Canvas, write a useEffect hook that watches `activeFlavor` and tweens the intensity and color of a rim point-light (`pointLight`) using GSAP. If "watermelon", shift the light color to #39B54A. If "blue-raspberry", shift it to #007BFF.
 ```
+Prompt 6: Secure Stripe & PayPal Server-Side Route (Payment Intents & Webhooks)
+Copy and paste this into Antigravity to build bulletproof payment route setups and secure Webhook systems.
+
+Act as a senior security engineer and backend developer using the `fsi-compliance-checker` and `production-audit` security skillsets.
+
+Develop a highly secure, Next.js server-side API Router for managing Stripe Payment Intents and validating webhook signature responses.
+
+Requirements:
+1. Bulletproof Server-Side Price Lookup:
+   - Create a secure POST route `/api/checkout/create-intent` that expects only `items` (an array of product `{ id, quantity }`) from the client.
+   - NEVER trust prices sent from the browser client. Define a read-only server-side database config mapping our product IDs to true price cents (e.g., Watermelon & Mint = 4500 cents).
+   - Compute the subtotal, taxes, and shipping on the server-side, and then initiate `stripe.paymentIntents.create()` with the secure server-computed total.
+
+2. Webhook Signature Verification Endpoint:
+   - Create a POST route `/api/webhooks/stripe` that captures the raw request buffer to handle Stripe checkout events.
+   - Enforce cryptographic verification: retrieve the Stripe signature header `stripe-signature` and verify it against our server's `STRIPE_WEBHOOK_SECRET` using `stripe.webhooks.constructEvent()`.
+   - Implement structured logging and route errors gracefully (return a strict 400 Bad Request on invalid signatures). On success (`charge.succeeded` or `payment_intent.succeeded`), trigger a callback to update customer orders and database statuses.
+
+3. Secure Content Security Policy (CSP) Headers:
+   - Modify the Next.js `next.config.js` or `middleware.ts` to add a strict Content Security Policy. Enforce that frame-src and script-src directives only allow executions from Stripe (`https://js.stripe.com`) and PayPal (`https://www.paypal.com`), preventing malicious third-party script injections.
+Prompt 7: Premium 0px Slide-out Cart Drawer & Checkouts (Client UI & Global State)
+Copy and paste this into Antigravity to build the clean, sharp-edged e-commerce client UI and state manager.
+
+Act as a senior frontend engineer and UI architect using the `@ckw-design`, `deterministic-design`, and `agent-skills` frameworks.
+
+Construct a beautiful, highly responsive, slide-out Cart Drawer component (`components/CartDrawer.tsx`) and Checkout modal matching the premium, high-contrast, combat-athlete brand aesthetic of CORNER™.
+
+Requirements:
+1. Global Cart State Management:
+   - Use Zustand (with localstorage middleware persistence) to manage cart state, including actions for: `addItem` (merging duplicate flavors), `removeItem`, `updateQuantity`, and `clearCart`.
+   - Prevent stock errors: Cap maximum item quantities dynamically based on active stock constants.
+
+2. Immersive Slide-out UI Structure:
+   - Build a flyout drawer that slides out from the right-hand viewport boundary when the cart icon is clicked.
+   - Background & Borders: Use a solid Performance Black (#0B0B0B) backdrop with an extremely thin 1px Steel Grey (#2A2A2A) left-border. Keep borders strictly sharp with 0px border-radius on all elements.
+   - Text & Aesthetics: Heading in Montserrat Bold ("YOUR GEAR // CHOOSE YOUR ROUNDS"), item listings in Inter. Underneath the price totals, add an athletic trust banner: \"INFORMED SPORT CERTIFIED // DRUG-TESTED & CLINICAL\" alongside our science icons.
+
+3. Interactive Stripe Elements Form:
+   - Within the checkout state, embed a Stripe Elements wrapper styled using Stripe's custom appearance API to fit our dark theme perfectly (Background: #0B0B0B, Text: #FFFFFF, Primary Color: #00AEEF, Border Radius: 0px).
+   - Use our Corner Blue (#00AEEF) for primary checkout buttons, implementing the hover effect (#0093C7) and disabling input pointers during transaction processing.
