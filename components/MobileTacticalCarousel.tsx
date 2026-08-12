@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ShoppingBag, ShieldCheck, Atom, Droplets, Sparkles, CheckCircle2, ArrowRight } from 'lucide-react';
@@ -23,9 +23,27 @@ export default function MobileTacticalCarousel({
 
   const touchStartY = useRef<number>(0);
   const isCooldown = useRef<boolean>(false);
+  const containerRef = useRef<HTMLDivElement>(null);
 
   const { openCart, getItemCount, addItem } = useCartStore();
   const itemCount = getItemCount();
+
+  // Prevent mobile Chrome pull-to-refresh gesture when swiping down
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    const preventPullToRefresh = (e: TouchEvent) => {
+      if (e.cancelable) {
+        e.preventDefault();
+      }
+    };
+
+    el.addEventListener('touchmove', preventPullToRefresh, { passive: false });
+    return () => {
+      el.removeEventListener('touchmove', preventPullToRefresh);
+    };
+  }, []);
 
   const handleRoundChange = (targetRound: number) => {
     if (targetRound === mobileRound || isTransitioning || isCooldown.current) return;
@@ -113,7 +131,8 @@ export default function MobileTacticalCarousel({
 
   return (
     <div
-      className="block md:hidden relative w-full h-screen overflow-hidden bg-[#0B0B0B] text-[#D6D6D6] selection:bg-[#00AEEF] selection:text-[#0B0B0B]"
+      ref={containerRef}
+      className="block md:hidden relative w-full h-screen overflow-hidden bg-[#0B0B0B] text-[#D6D6D6] selection:bg-[#00AEEF] selection:text-[#0B0B0B] touch-none overscroll-none"
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
       onWheel={handleWheel}
