@@ -8,7 +8,7 @@ interface FormulaProductCanvasProps {
   activeFlavor?: 'watermelon' | 'blue-raspberry';
 }
 
-function FormulaCanisterMesh({ activeFlavor = 'watermelon' }: { activeFlavor?: 'watermelon' | 'blue-raspberry' }) {
+function FormulaCanisterMesh({ activeFlavor = 'blue-raspberry' }: { activeFlavor?: 'watermelon' | 'blue-raspberry' }) {
   const meshRef = useRef<THREE.Group>(null);
   const [logoImage, setLogoImage] = useState<HTMLImageElement | null>(null);
 

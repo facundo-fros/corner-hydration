@@ -34,7 +34,7 @@ export default function Hero({ activeFlavor = 'watermelon' }: HeroProps) {
             Get Early Access
           </a>
           <a
-            href="#clinical-science"
+            href="/formula"
             className="px-8 py-4 bg-transparent border border-white text-white font-bold text-sm uppercase tracking-wider rounded-none hover:bg-white hover:text-[#0B0B0B] transition-colors duration-200"
           >
             Explore Science

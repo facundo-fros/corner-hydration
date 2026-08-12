@@ -11,10 +11,11 @@ import FlavorShowcase from '@/components/FlavorShowcase';
 import NewsletterSignup from '@/components/NewsletterSignup';
 import Footer from '@/components/Footer';
 import ThreeCanvasWrapper from '@/components/ThreeCanvasWrapper';
+import MobileTacticalCarousel from '@/components/MobileTacticalCarousel';
 import { useCartStore } from '@/lib/store/cartStore';
 
 export default function V2LandingPage() {
-  const [activeFlavor, setActiveFlavor] = useState<'watermelon' | 'blue-raspberry'>('watermelon');
+  const [activeFlavor, setActiveFlavor] = useState<'watermelon' | 'blue-raspberry'>('blue-raspberry');
   const [activeRoundText, setActiveRoundText] = useState<string>('01 / 04');
 
   const { openCart, getItemCount } = useCartStore();
@@ -246,13 +247,19 @@ export default function V2LandingPage() {
   return (
     <main
       ref={rootRef}
-      id="pinned-stage-root"
+      id="v2-stage-root"
       className="relative w-full bg-[#0B0B0B] text-[#D6D6D6] selection:bg-[#00AEEF] selection:text-[#0B0B0B]"
     >
-      {/* GSAP Pinned Stage Container */}
+      {/* 1. DEDICATED MOBILE TACTICAL CAROUSEL (< 768px) */}
+      <MobileTacticalCarousel
+        activeFlavor={activeFlavor}
+        setActiveFlavor={setActiveFlavor}
+      />
+
+      {/* 2. DEDICATED DESKTOP STAGE (>= 768px) — 100% UNTOUCHED */}
       <div
         ref={stageRef}
-        className="relative w-full h-screen overflow-hidden px-6 md:px-16 lg:px-24 py-6 flex flex-col justify-between"
+        className="hidden md:flex relative w-full h-screen overflow-hidden px-6 md:px-16 lg:px-24 py-6 flex-col justify-between"
       >
         {/* 1. PERMANENT FIXED HEADER */}
         <header className="w-full flex items-center justify-between z-30 pb-4 border-b border-[#2A2A2A]">

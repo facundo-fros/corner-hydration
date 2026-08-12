@@ -10,7 +10,7 @@ interface FlavorShowcaseProps {
 }
 
 export default function FlavorShowcase({ onFlavorHover, customBadge }: FlavorShowcaseProps) {
-  const [activeFlavor, setActiveFlavor] = useState<'watermelon' | 'blue-raspberry'>('watermelon');
+  const [activeFlavor, setActiveFlavor] = useState<'watermelon' | 'blue-raspberry'>('blue-raspberry');
   const { addItem } = useCartStore();
 
   const handleSelect = (flavorId: 'watermelon' | 'blue-raspberry') => {
@@ -67,7 +67,7 @@ export default function FlavorShowcase({ onFlavorHover, customBadge }: FlavorSho
 
         <h2 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-[#FFFFFF] font-display uppercase leading-tight">
           DYNAMIC LAUNCH <br />
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#39B54A] to-[#007BFF]">
+          <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#00AEEF] to-[#007BFF]">
             FLAVORS
           </span>
         </h2>

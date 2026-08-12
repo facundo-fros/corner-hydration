@@ -8,9 +8,10 @@ import { ShoppingBag, ShieldCheck, Atom, Droplet, Sparkles, CheckCircle2 } from 
 import { useCartStore } from '@/lib/store/cartStore';
 import FormulaProductCanvas from '@/components/FormulaProductCanvas';
 import FlavorShowcase from '@/components/FlavorShowcase';
+import MobileFormulaCarousel from '@/components/MobileFormulaCarousel';
 
 export default function FormulaPage() {
-  const [activeFlavor, setActiveFlavor] = useState<'watermelon' | 'blue-raspberry'>('watermelon');
+  const [activeFlavor, setActiveFlavor] = useState<'watermelon' | 'blue-raspberry'>('blue-raspberry');
   const [activeRoundText, setActiveRoundText] = useState<string>('01 / 02');
 
   const { openCart, getItemCount } = useCartStore();
@@ -124,10 +125,16 @@ export default function FormulaPage() {
       id="formula-stage-root"
       className="relative w-full bg-[#0B0B0B] text-[#D6D6D6] selection:bg-[#00AEEF] selection:text-[#0B0B0B]"
     >
-      {/* GSAP Pinned Stage Container */}
+      {/* 1. DEDICATED MOBILE FORMULA CAROUSEL (< 768px) */}
+      <MobileFormulaCarousel
+        activeFlavor={activeFlavor}
+        setActiveFlavor={setActiveFlavor}
+      />
+
+      {/* 2. DEDICATED DESKTOP STAGE (>= 768px) — 100% UNTOUCHED */}
       <div
         ref={stageRef}
-        className="relative w-full h-screen overflow-hidden px-6 md:px-16 lg:px-24 py-6 flex flex-col justify-between"
+        className="hidden md:flex relative w-full h-screen overflow-hidden px-6 md:px-16 lg:px-24 py-6 flex-col justify-between"
       >
         {/* 1. PERMANENT FIXED HEADER */}
         <header className="w-full flex items-center justify-between z-30 pb-4 border-b border-[#2A2A2A]">
@@ -211,7 +218,7 @@ export default function FormulaPage() {
 
               <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white font-heading uppercase leading-tight">
                 THE CLINICAL <br />
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#00AEEF] via-[#39B54A] to-[#007BFF]">
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#00AEEF] to-[#007BFF]">
                   FORMULA
                 </span>
               </h1>

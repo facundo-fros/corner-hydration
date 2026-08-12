@@ -15,7 +15,7 @@ function CanisterModel({
   position = [0, 0, 0],
   rotation = [0, Math.PI * 2.5 - 0.40, 0],
   scale = 0.58,
-  activeFlavor = 'watermelon',
+  activeFlavor = 'blue-raspberry',
 }: ThreeProductCanvasProps) {
   const groupRef = useRef<THREE.Group>(null);
   const targetPos = useRef(new THREE.Vector3(...position));
