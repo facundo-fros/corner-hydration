@@ -11,9 +11,11 @@ interface FormulaProductCanvasProps {
 function FormulaCanisterMesh({
   activeFlavor = 'blue-raspberry',
   manualRotY,
+  isDragging,
 }: {
   activeFlavor?: 'watermelon' | 'blue-raspberry';
   manualRotY: React.MutableRefObject<number>;
+  isDragging: React.MutableRefObject<boolean>;
 }) {
   const meshRef = useRef<THREE.Group>(null);
   const [logoImage, setLogoImage] = useState<HTMLImageElement | null>(null);
@@ -28,9 +30,14 @@ function FormulaCanisterMesh({
     };
   }, []);
 
-  // Frame loop: Lerps Y-axis rotation and applies subtle vertical floating bob
-  useFrame((state) => {
+  // Frame loop: Continuous automatic rotation when idle + Lerps Y-axis rotation to manualRotY + floating bob
+  useFrame((state, delta) => {
     if (!meshRef.current) return;
+
+    // Continuous smooth auto-rotation when user is not dragging
+    if (!isDragging.current) {
+      manualRotY.current += delta * 0.35;
+    }
 
     // Smoothly lerp Y-axis rotation to manualRotY
     meshRef.current.rotation.y = THREE.MathUtils.lerp(
@@ -329,7 +336,7 @@ export default function FormulaProductCanvas({
 }: FormulaProductCanvasProps) {
   const isDragging = useRef(false);
   const previousMouseX = useRef(0);
-  const manualRotY = useRef(Math.PI * 2.5 - 0.4);
+  const manualRotY = useRef(Math.PI * 2.5 - 0.25);
 
   // Global window pointer listeners for drag rotation
   useEffect(() => {
@@ -378,8 +385,12 @@ export default function FormulaProductCanvas({
           color={activeFlavor === 'watermelon' ? '#39B54A' : '#007BFF'}
         />
 
-        {/* Canister Mesh anchored at fixed position with manual drag rotation */}
-        <FormulaCanisterMesh activeFlavor={activeFlavor} manualRotY={manualRotY} />
+        {/* Canister Mesh with continuous auto-rotation and interactive manual drag */}
+        <FormulaCanisterMesh
+          activeFlavor={activeFlavor}
+          manualRotY={manualRotY}
+          isDragging={isDragging}
+        />
       </Canvas>
 
       {/* Drag Rotation Badge */}

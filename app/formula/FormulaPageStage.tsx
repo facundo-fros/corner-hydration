@@ -5,7 +5,7 @@ import Image from 'next/image';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ShoppingBag, ShieldCheck, CheckCircle2, Droplet, Atom, Sparkles, ArrowRight } from 'lucide-react';
-import FormulaProductCanvas from '@/components/FormulaProductCanvas';
+import ThreeCanvasWrapper from '@/components/ThreeCanvasWrapper';
 import FlavorShowcase from '@/components/FlavorShowcase';
 import ClinicalIntegrity from '@/components/ClinicalIntegrity';
 import BrandDiscovery from '@/components/BrandDiscovery';
@@ -22,6 +22,15 @@ export default function FormulaPageStage({
 }: FormulaPageStageProps) {
   const [activeFlavor, setActiveFlavor] = useState<'watermelon' | 'blue-raspberry'>('blue-raspberry');
   const [activeRoundText, setActiveRoundText] = useState<string>('01 / 04');
+  const [transform, setTransform] = useState<{
+    position: [number, number, number];
+    rotation: [number, number, number];
+    scale: number;
+  }>({
+    position: [0, -0.3, 0],
+    rotation: [0.02, Math.PI * 2.45, 0],
+    scale: 0.78,
+  });
 
   const data = content || DEFAULT_FORMULA_CONTENT;
 
@@ -180,6 +189,73 @@ export default function FormulaPageStage({
               applyCornerLayer(section4Ref.current, 1, 0, 0, true);
               setActiveRoundText('04 / 04');
             }
+
+            // 3D CANISTER INTERPOLATION FOR FORMULA PAGE (Automatic scroll rotation + Manual Drag Enabled)
+            const frontRot = Math.PI * 2.45;
+            const backRot = Math.PI * 3.55;
+            const flavorRot = Math.PI * 4.45;
+            const vipRot = Math.PI * 6.55;
+            const FIXED_Y = -0.3;
+            const CANISTER_SCALE = 0.78;
+
+            if (p <= 0.14) {
+              setTransform({
+                position: [0, FIXED_Y, 0],
+                rotation: [0.02, frontRot, 0],
+                scale: CANISTER_SCALE,
+              });
+            } else if (p > 0.14 && p <= 0.34) {
+              const canP = (p - 0.14) / 0.20;
+              setTransform({
+                position: [0, FIXED_Y, 0],
+                rotation: [
+                  0,
+                  gsap.utils.interpolate(frontRot, backRot, canP),
+                  0,
+                ],
+                scale: CANISTER_SCALE,
+              });
+            } else if (p > 0.34 && p <= 0.44) {
+              setTransform({
+                position: [0, FIXED_Y, 0],
+                rotation: [0, backRot, 0],
+                scale: CANISTER_SCALE,
+              });
+            } else if (p > 0.44 && p <= 0.64) {
+              const canP = (p - 0.44) / 0.20;
+              setTransform({
+                position: [0, FIXED_Y, 0],
+                rotation: [
+                  0,
+                  gsap.utils.interpolate(backRot, flavorRot, canP),
+                  0,
+                ],
+                scale: CANISTER_SCALE,
+              });
+            } else if (p > 0.64 && p <= 0.74) {
+              setTransform({
+                position: [0, FIXED_Y, 0],
+                rotation: [0, flavorRot, 0],
+                scale: CANISTER_SCALE,
+              });
+            } else if (p > 0.74 && p <= 0.90) {
+              const canP = (p - 0.74) / 0.16;
+              setTransform({
+                position: [0, FIXED_Y, 0],
+                rotation: [
+                  0,
+                  gsap.utils.interpolate(flavorRot, vipRot, canP),
+                  0,
+                ],
+                scale: CANISTER_SCALE,
+              });
+            } else {
+              setTransform({
+                position: [0, FIXED_Y, 0],
+                rotation: [0.02, vipRot, 0],
+                scale: CANISTER_SCALE,
+              });
+            }
           },
         },
       });
@@ -250,9 +326,15 @@ export default function FormulaPageStage({
           </div>
         </header>
 
-        {/* 2. RIGHT-SIDE INVISIBLE CONTAINER FOR 3D CANISTER (100% Right-Aligned) */}
+        {/* 2. RIGHT-SIDE INVISIBLE CONTAINER FOR 3D CANISTER (100% Right-Aligned with Manual & Scroll Rotation) */}
         <div className="absolute right-0 lg:right-4 xl:right-12 top-0 bottom-0 w-[42%] lg:w-[40%] xl:w-[36%] h-full z-10 pointer-events-auto flex items-center justify-center bg-transparent border-0 opacity-100">
-          <FormulaProductCanvas activeFlavor={activeFlavor} />
+          <ThreeCanvasWrapper
+            position={transform.position}
+            rotation={transform.rotation}
+            scale={transform.scale}
+            activeFlavor={activeFlavor}
+            enableTouchSpin={true}
+          />
         </div>
 
         {/* 3. DYNAMIC BACKGROUND AMBIENT GLOW */}

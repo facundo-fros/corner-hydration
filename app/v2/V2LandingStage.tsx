@@ -82,7 +82,7 @@ export default function V2LandingStage({
         scrollTrigger: {
           trigger: stageRef.current,
           start: 'top top',
-          end: '+=6500',
+          end: '+=9000',
           pin: true,
           scrub: 0.5,
           anticipatePin: 1,
@@ -90,20 +90,21 @@ export default function V2LandingStage({
             const p = self.progress;
 
             // ROUND 1: HERO
-            if (p <= 0.12) {
+            if (p <= 0.16) {
+              // Steady dwell plateau for Round 1
               applyCornerLayer(round1Ref.current, 1, 0, 0, true);
               applyCornerLayer(round2Ref.current, 0, 200, 200, false);
               applyCornerLayer(round3Ref.current, 0, 200, 200, false);
               applyCornerLayer(round4Ref.current, 0, 200, 200, false);
               setActiveRoundText('01 / 04');
-            } else if (p > 0.12 && p <= 0.22) {
-              const exitP = (p - 0.12) / 0.10;
+            } else if (p > 0.16 && p <= 0.23) {
+              const exitP = (p - 0.16) / 0.07;
               applyCornerLayer(round1Ref.current, 1 - exitP, -exitP * 200, -exitP * 200, false);
               applyCornerLayer(round2Ref.current, 0, 200, 200, false);
               applyCornerLayer(round3Ref.current, 0, 200, 200, false);
               applyCornerLayer(round4Ref.current, 0, 200, 200, false);
               setActiveRoundText('01 / 04');
-            } else if (p > 0.22 && p <= 0.26) {
+            } else if (p > 0.23 && p <= 0.25) {
               applyCornerLayer(round1Ref.current, 0, -200, -200, false);
               applyCornerLayer(round2Ref.current, 0, 200, 200, false);
               applyCornerLayer(round3Ref.current, 0, 200, 200, false);
@@ -111,27 +112,28 @@ export default function V2LandingStage({
               setActiveRoundText('01 / 04');
             }
             // ROUND 2: CLINICAL SCIENCE
-            else if (p > 0.26 && p <= 0.36) {
-              const enterP = (p - 0.26) / 0.10;
+            else if (p > 0.25 && p <= 0.32) {
+              const enterP = (p - 0.25) / 0.07;
               applyCornerLayer(round1Ref.current, 0, -200, -200, false);
               applyCornerLayer(round2Ref.current, enterP, (1 - enterP) * 200, (1 - enterP) * 200, false);
               applyCornerLayer(round3Ref.current, 0, 200, 200, false);
               applyCornerLayer(round4Ref.current, 0, 200, 200, false);
               setActiveRoundText('02 / 04');
-            } else if (p > 0.36 && p <= 0.44) {
+            } else if (p > 0.32 && p <= 0.46) {
+              // Generous steady dwell plateau for Round 2 (Nutrition Facts)
               applyCornerLayer(round1Ref.current, 0, -200, -200, false);
               applyCornerLayer(round2Ref.current, 1, 0, 0, true);
               applyCornerLayer(round3Ref.current, 0, 200, 200, false);
               applyCornerLayer(round4Ref.current, 0, 200, 200, false);
               setActiveRoundText('02 / 04');
-            } else if (p > 0.44 && p <= 0.52) {
-              const exitP = (p - 0.44) / 0.08;
+            } else if (p > 0.46 && p <= 0.53) {
+              const exitP = (p - 0.46) / 0.07;
               applyCornerLayer(round1Ref.current, 0, -200, -200, false);
               applyCornerLayer(round2Ref.current, 1 - exitP, -exitP * 200, -exitP * 200, false);
               applyCornerLayer(round3Ref.current, 0, 200, 200, false);
               applyCornerLayer(round4Ref.current, 0, 200, 200, false);
               setActiveRoundText('02 / 04');
-            } else if (p > 0.52 && p <= 0.54) {
+            } else if (p > 0.53 && p <= 0.55) {
               applyCornerLayer(round1Ref.current, 0, -200, -200, false);
               applyCornerLayer(round2Ref.current, 0, -200, -200, false);
               applyCornerLayer(round3Ref.current, 0, 200, 200, false);
@@ -139,27 +141,28 @@ export default function V2LandingStage({
               setActiveRoundText('02 / 04');
             }
             // ROUND 3: FLAVOR SHOWCASE
-            else if (p > 0.54 && p <= 0.62) {
-              const enterP = (p - 0.54) / 0.08;
+            else if (p > 0.55 && p <= 0.62) {
+              const enterP = (p - 0.55) / 0.07;
               applyCornerLayer(round1Ref.current, 0, -200, -200, false);
               applyCornerLayer(round2Ref.current, 0, -200, -200, false);
               applyCornerLayer(round3Ref.current, enterP, (1 - enterP) * 200, (1 - enterP) * 200, false);
               applyCornerLayer(round4Ref.current, 0, 200, 200, false);
               setActiveRoundText('03 / 04');
-            } else if (p > 0.62 && p <= 0.69) {
+            } else if (p > 0.62 && p <= 0.76) {
+              // Generous steady dwell plateau for Round 3 (Flavors)
               applyCornerLayer(round1Ref.current, 0, -200, -200, false);
               applyCornerLayer(round2Ref.current, 0, -200, -200, false);
               applyCornerLayer(round3Ref.current, 1, 0, 0, true);
               applyCornerLayer(round4Ref.current, 0, 200, 200, false);
               setActiveRoundText('03 / 04');
-            } else if (p > 0.69 && p <= 0.77) {
-              const exitP = (p - 0.69) / 0.08;
+            } else if (p > 0.76 && p <= 0.83) {
+              const exitP = (p - 0.76) / 0.07;
               applyCornerLayer(round1Ref.current, 0, -200, -200, false);
               applyCornerLayer(round2Ref.current, 0, -200, -200, false);
               applyCornerLayer(round3Ref.current, 1 - exitP, -exitP * 200, -exitP * 200, false);
               applyCornerLayer(round4Ref.current, 0, 200, 200, false);
               setActiveRoundText('03 / 04');
-            } else if (p > 0.77 && p <= 0.80) {
+            } else if (p > 0.83 && p <= 0.85) {
               applyCornerLayer(round1Ref.current, 0, -200, -200, false);
               applyCornerLayer(round2Ref.current, 0, -200, -200, false);
               applyCornerLayer(round3Ref.current, 0, -200, -200, false);
@@ -167,14 +170,15 @@ export default function V2LandingStage({
               setActiveRoundText('03 / 04');
             }
             // ROUND 4: NEWSLETTER / VIP
-            else if (p > 0.80 && p <= 0.88) {
-              const enterP = (p - 0.80) / 0.08;
+            else if (p > 0.85 && p <= 0.92) {
+              const enterP = (p - 0.85) / 0.07;
               applyCornerLayer(round1Ref.current, 0, -200, -200, false);
               applyCornerLayer(round2Ref.current, 0, -200, -200, false);
               applyCornerLayer(round3Ref.current, 0, -200, -200, false);
               applyCornerLayer(round4Ref.current, enterP, (1 - enterP) * 200, (1 - enterP) * 200, false);
               setActiveRoundText('04 / 04');
             } else {
+              // Generous steady dwell plateau for Round 4
               applyCornerLayer(round1Ref.current, 0, -200, -200, false);
               applyCornerLayer(round2Ref.current, 0, -200, -200, false);
               applyCornerLayer(round3Ref.current, 0, -200, -200, false);
@@ -182,20 +186,24 @@ export default function V2LandingStage({
               setActiveRoundText('04 / 04');
             }
 
-            // 3D CANISTER INTERPOLATION
-            const frontRot = Math.PI * 2.5 - 0.30;
-            const backRot = Math.PI * 3.5;
-            const midRot = Math.PI * 4.0;
-            const fullSpinRot = Math.PI * 4.5 - 0.30;
+            // 3D CANISTER INTERPOLATION (Calibrated Angles)
+            // R1: Front Face (CORNER logo dead-center facing camera)
+            const frontRot = Math.PI * 2.45;
+            // R2: 180-degree rotation showing CLINICAL NUTRITION FACTS table dead-center facing camera
+            const backRot = Math.PI * 3.55;
+            // R3: 180-degree rotation back to FRONT showing selected Flavor label dead-center facing camera
+            const flavorRot = Math.PI * 4.45;
+            // R4: Full 360-degree rotation spin transition from R3 to R4 (vipRot = flavorRot + 2*PI)
+            const vipRot = Math.PI * 6.55;
 
-            if (p <= 0.08) {
+            if (p <= 0.16) {
               setTransform({
                 position: [2.0, FIXED_Y, 0],
-                rotation: [0.02, frontRot, 0],
+                rotation: [0, frontRot, 0],
                 scale: 0.58,
               });
-            } else if (p > 0.08 && p <= 0.26) {
-              const canP = (p - 0.08) / 0.18;
+            } else if (p > 0.16 && p <= 0.32) {
+              const canP = (p - 0.16) / 0.16;
               setTransform({
                 position: [
                   gsap.utils.interpolate(2.0, -1.9, canP),
@@ -203,20 +211,20 @@ export default function V2LandingStage({
                   0,
                 ],
                 rotation: [
-                  gsap.utils.interpolate(0.02, 0, canP),
+                  0,
                   gsap.utils.interpolate(frontRot, backRot, canP),
                   0,
                 ],
                 scale: gsap.utils.interpolate(0.58, 0.78, canP),
               });
-            } else if (p > 0.26 && p <= 0.44) {
+            } else if (p > 0.32 && p <= 0.46) {
               setTransform({
                 position: [-1.9, FIXED_Y, 0],
                 rotation: [0, backRot, 0],
                 scale: 0.78,
               });
-            } else if (p > 0.40 && p <= 0.58) {
-              const canP = (p - 0.40) / 0.18;
+            } else if (p > 0.46 && p <= 0.62) {
+              const canP = (p - 0.46) / 0.16;
               setTransform({
                 position: [
                   gsap.utils.interpolate(-1.9, 1.8, canP),
@@ -224,20 +232,20 @@ export default function V2LandingStage({
                   0,
                 ],
                 rotation: [
-                  gsap.utils.interpolate(0, 0.35, canP),
-                  gsap.utils.interpolate(backRot, midRot, canP),
+                  0,
+                  gsap.utils.interpolate(backRot, flavorRot, canP),
                   0,
                 ],
                 scale: gsap.utils.interpolate(0.78, 0.68, canP),
               });
-            } else if (p > 0.58 && p <= 0.69) {
+            } else if (p > 0.62 && p <= 0.76) {
               setTransform({
                 position: [1.8, FIXED_Y, 0],
-                rotation: [0.35, midRot, 0],
+                rotation: [0, flavorRot, 0],
                 scale: 0.68,
               });
-            } else if (p > 0.65 && p <= 0.83) {
-              const canP = (p - 0.65) / 0.18;
+            } else if (p > 0.76 && p <= 0.92) {
+              const canP = (p - 0.76) / 0.16;
               setTransform({
                 position: [
                   gsap.utils.interpolate(1.8, -1.9, canP),
@@ -245,8 +253,8 @@ export default function V2LandingStage({
                   0,
                 ],
                 rotation: [
-                  gsap.utils.interpolate(0.35, 0.02, canP),
-                  gsap.utils.interpolate(midRot, fullSpinRot, canP),
+                  0,
+                  gsap.utils.interpolate(flavorRot, vipRot, canP),
                   0,
                 ],
                 scale: gsap.utils.interpolate(0.68, 0.75, canP),
@@ -254,7 +262,7 @@ export default function V2LandingStage({
             } else {
               setTransform({
                 position: [-1.9, FIXED_Y, 0],
-                rotation: [0.02, fullSpinRot, 0],
+                rotation: [0, vipRot, 0],
                 scale: 0.75,
               });
             }
@@ -415,8 +423,8 @@ export default function V2LandingStage({
                 {activeRoundText === '01 / 04'
                   ? 'SCIENCE'
                   : activeRoundText === '02 / 04'
-                  ? 'FLAVORS'
-                  : 'EARLY ACCESS'}
+                    ? 'FLAVORS'
+                    : 'EARLY ACCESS'}
               </span>
             </span>
           )}

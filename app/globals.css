@@ -55,11 +55,13 @@ html {
   color: var(--color-text-primary);
   font-family: var(--font-sans);
   overflow-x: hidden;
+  overscroll-behavior-y: none;
 }
 
 body {
   min-height: 100vh;
   position: relative;
+  overscroll-behavior-y: none;
 }
 
 /* Background Ambient Glows */

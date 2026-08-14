@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ShoppingBag, ShieldCheck, Atom, Droplets, ArrowRight, AlertCircle } from 'lucide-react';
@@ -69,6 +69,24 @@ export default function MobileTacticalCarousel({
 
   const touchStartY = useRef<number>(0);
   const isCooldown = useRef<boolean>(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  // Prevent browser default pull-to-refresh reload on mobile vertical swipes
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    const preventPullToRefresh = (e: TouchEvent) => {
+      if (e.touches.length === 1) {
+        e.preventDefault();
+      }
+    };
+
+    el.addEventListener('touchmove', preventPullToRefresh, { passive: false });
+    return () => {
+      el.removeEventListener('touchmove', preventPullToRefresh);
+    };
+  }, []);
 
   const { openCart, getItemCount, addItem } = useCartStore();
   const itemCount = getItemCount();
@@ -162,34 +180,34 @@ export default function MobileTacticalCarousel({
     }
   };
 
-  // 3D Canister Transform state per round — Scale 0.88
+  // 3D Canister Transform state per round — Scale 0.88 (Mathematically Verified)
   const get3DTransform = () => {
     const FIXED_Y = -0.35;
     const ENLARGED_SCALE = 0.88;
     switch (mobileRound) {
-      case 2: // Clinical Science - Back Panel Facts
+      case 2: // Clinical Science - 180-degree rotation showing CLINICAL NUTRITION FACTS table dead-center
         return {
           position: [0, FIXED_Y, 0] as [number, number, number],
-          rotation: [0.02, Math.PI * 1.5, 0] as [number, number, number],
+          rotation: [0, Math.PI * 3.55, 0] as [number, number, number],
           scale: ENLARGED_SCALE,
         };
-      case 3: // Flavors - 100% Front-Facing
+      case 3: // Flavors - 180-degree rotation back to FRONT showing selected Flavor label dead-center
         return {
           position: [0, FIXED_Y, 0] as [number, number, number],
-          rotation: [0.02, Math.PI * 2.5, 0] as [number, number, number],
+          rotation: [0, Math.PI * 4.45, 0] as [number, number, number],
           scale: ENLARGED_SCALE,
         };
-      case 4: // Early Access - Full 360-degree Rotation Spin from Round 3
+      case 4: // Early Access - Full 360-degree rotation spin transition from R3 to R4
         return {
           position: [0, FIXED_Y, 0] as [number, number, number],
-          rotation: [0.02, Math.PI * 4.5, 0] as [number, number, number],
+          rotation: [0.02, Math.PI * 6.55, 0] as [number, number, number],
           scale: ENLARGED_SCALE,
         };
       case 1:
-      default: // Hero - Front Face
+      default: // Hero - Front Face (CORNER centered)
         return {
           position: [0, FIXED_Y, 0] as [number, number, number],
-          rotation: [0.02, Math.PI * 2.5 - 0.40, 0] as [number, number, number],
+          rotation: [0.02, Math.PI * 2.45, 0] as [number, number, number],
           scale: ENLARGED_SCALE,
         };
     }
@@ -199,7 +217,9 @@ export default function MobileTacticalCarousel({
 
   return (
     <div
-      className="block lg:hidden relative w-full h-screen overflow-hidden bg-[#0B0B0B] text-[#D6D6D6] selection:bg-[#00AEEF] selection:text-[#0B0B0B]"
+      ref={containerRef}
+      className="block lg:hidden relative w-full h-screen overflow-hidden bg-[#0B0B0B] text-[#D6D6D6] selection:bg-[#00AEEF] selection:text-[#0B0B0B] overscroll-none touch-pan-y"
+      style={{ overscrollBehavior: 'none', touchAction: 'pan-y' }}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
       onWheel={handleWheel}
@@ -212,7 +232,7 @@ export default function MobileTacticalCarousel({
       />
 
       {/* FIXED 4-ROUND VIEWPORT CONTAINER */}
-      <div className="relative w-full h-full flex flex-col justify-between p-4 sm:p-5 select-none">
+      <div className="relative w-full h-full flex flex-col justify-between p-4 sm:p-5 select-none overscroll-none">
 
         {/* 1. TOP HEADER WITH FULL GRAPHIC LOGO */}
         <header className="w-full flex items-center justify-between border-b border-[#2A2A2A]/50 pb-2 z-40">

@@ -15,16 +15,14 @@ export interface ThreeProductCanvasProps {
 
 interface CanisterModelInnerProps extends ThreeProductCanvasProps {
   userOffsetRef: React.MutableRefObject<number>;
-  isDraggingRef: React.MutableRefObject<boolean>;
 }
 
 function CanisterModel({
   position = [0, 0, 0],
-  rotation = [0, Math.PI * 2.5 - 0.40, 0],
+  rotation = [0, Math.PI * 2.5 - 0.25, 0],
   scale = 0.58,
   activeFlavor = 'blue-raspberry',
   userOffsetRef,
-  isDraggingRef,
 }: CanisterModelInnerProps) {
   const groupRef = useRef<THREE.Group>(null);
   const targetPos = useRef(new THREE.Vector3(...position));
@@ -46,17 +44,14 @@ function CanisterModel({
   useEffect(() => {
     if (Math.abs(rotation[1] - prevTargetRotY.current) > 0.05) {
       prevTargetRotY.current = rotation[1];
+      // Reset user offset when section changes so new round converges accurately to its target face
+      userOffsetRef.current = 0;
     }
-  }, [rotation]);
+  }, [rotation, userOffsetRef]);
 
   // Frame loop with smooth lerping & additive user rotation offset
   useFrame((state) => {
     if (!groupRef.current) return;
-
-    // Smoothly decay user rotation offset back to 0 when not dragging
-    if (!isDraggingRef.current) {
-      userOffsetRef.current = THREE.MathUtils.lerp(userOffsetRef.current, 0, 0.08);
-    }
 
     // Smooth lerp position
     targetPos.current.set(...position);
@@ -344,7 +339,7 @@ function CanisterModel({
 
 export default function ThreeProductCanvas({
   position = [0, 0, 0],
-  rotation = [0, Math.PI * 2.5 - 0.40, 0],
+  rotation = [0, Math.PI * 2.5 - 0.25, 0],
   scale = 0.58,
   activeFlavor = 'watermelon',
   enableTouchSpin = false,
@@ -368,11 +363,17 @@ export default function ThreeProductCanvas({
   const handleTouchMove = (e: React.TouchEvent) => {
     if (!enableTouchSpin || !isDraggingRef.current) return;
     const currentX = e.touches[0].clientX;
+    const currentY = e.touches[0].clientY;
     const deltaX = currentX - lastXRef.current;
-    
-    // Smooth additive Y-rotation based on drag
-    userOffsetRef.current += deltaX * 0.009;
-    lastXRef.current = currentX;
+    const totalDeltaX = currentX - startXRef.current;
+    const totalDeltaY = currentY - startYRef.current;
+
+    // If horizontal dragging, update canister spin and stop event from triggering vertical scrolls
+    if (Math.abs(totalDeltaX) > Math.abs(totalDeltaY)) {
+      userOffsetRef.current += deltaX * 0.009;
+      lastXRef.current = currentX;
+      e.stopPropagation();
+    }
   };
 
   const handleTouchEnd = (e: React.TouchEvent) => {
@@ -383,7 +384,7 @@ export default function ThreeProductCanvas({
       const diffY = startYRef.current - endY;
       const diffX = startXRef.current - endX;
 
-      // If vertical drag movement is dominant over horizontal drag, trigger round transition
+      // If vertical drag movement was dominant over horizontal drag, trigger round transition
       if (Math.abs(diffY) > 35 && Math.abs(diffY) > Math.abs(diffX) && onVerticalSwipe) {
         onVerticalSwipe(diffY > 0 ? 'up' : 'down');
       }
@@ -413,8 +414,9 @@ export default function ThreeProductCanvas({
   return (
     <div
       className={`w-full h-full relative ${
-        enableTouchSpin ? 'pointer-events-auto cursor-grab active:cursor-grabbing touch-pan-y' : 'pointer-events-none'
+        enableTouchSpin ? 'pointer-events-auto cursor-grab active:cursor-grabbing' : 'pointer-events-none'
       }`}
+      style={{ touchAction: enableTouchSpin ? 'pan-y' : 'auto' }}
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
@@ -444,7 +446,6 @@ export default function ThreeProductCanvas({
           scale={scale}
           activeFlavor={activeFlavor}
           userOffsetRef={userOffsetRef}
-          isDraggingRef={isDraggingRef}
         />
       </Canvas>
     </div>
