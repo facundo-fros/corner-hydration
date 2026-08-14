@@ -86,13 +86,6 @@ export async function POST(req: NextRequest) {
     }
 
     // 2. Validate user fields
-    if (!name || typeof name !== 'string' || name.trim().length < 2) {
-      return NextResponse.json(
-        { error: 'Name must be at least 2 characters long.' },
-        { status: 400 }
-      );
-    }
-
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!email || typeof email !== 'string' || !emailRegex.test(email.trim())) {
       return NextResponse.json(
@@ -101,38 +94,51 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    if (
-      !location ||
-      typeof location !== 'object' ||
-      typeof location.city !== 'string' ||
-      typeof location.country !== 'string' ||
-      !location.city.trim() ||
-      !location.country.trim()
-    ) {
+    const isNewsletterOnly = source === 'formula-newsletter' || source === 'newsletter-footer' || (!location && !name);
+
+    const validatedName = name && typeof name === 'string' && name.trim().length >= 2
+      ? name.trim()
+      : isNewsletterOnly
+      ? 'Corner Athlete'
+      : '';
+
+    if (!isNewsletterOnly && (!name || typeof name !== 'string' || name.trim().length < 2)) {
+      return NextResponse.json(
+        { error: 'Name must be at least 2 characters long.' },
+        { status: 400 }
+      );
+    }
+
+    const validatedLocation = location && typeof location === 'object' && location.city && location.country
+      ? { city: location.city.trim(), country: location.country.trim() }
+      : { city: 'Global', country: 'Worldwide' };
+
+    if (!isNewsletterOnly && (!location || typeof location !== 'object' || !location.city?.trim() || !location.country?.trim())) {
       return NextResponse.json(
         { error: 'Location (city and country) is required.' },
         { status: 400 }
       );
     }
 
-    if (
-      !interests ||
-      typeof interests !== 'object' ||
-      (typeof interests.freeSamples !== 'boolean' && typeof interests.launchDiscounts !== 'boolean')
-    ) {
-      return NextResponse.json(
-        { error: 'Please choose at least one pre-launch interest.' },
-        { status: 400 }
-      );
-    }
+    const validatedInterests = interests && typeof interests === 'object'
+      ? {
+          freeSamples: !!interests.freeSamples,
+          launchDiscounts: !!interests.launchDiscounts,
+          productUpdates: interests.productUpdates !== false,
+        }
+      : {
+          freeSamples: false,
+          launchDiscounts: false,
+          productUpdates: true,
+        };
 
     // 3. Submit lead to database layer
     const leadId = await createLead({
-      name,
+      name: validatedName,
       email,
-      phone,
-      location,
-      interests,
+      phone: phone ? phone.trim() : undefined,
+      location: validatedLocation,
+      interests: validatedInterests,
       source: source || 'landing-page',
     });
 

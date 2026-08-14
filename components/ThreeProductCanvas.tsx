@@ -9,6 +9,13 @@ export interface ThreeProductCanvasProps {
   rotation?: [number, number, number];
   scale?: number;
   activeFlavor?: 'watermelon' | 'blue-raspberry';
+  enableTouchSpin?: boolean;
+  onVerticalSwipe?: (direction: 'up' | 'down') => void;
+}
+
+interface CanisterModelInnerProps extends ThreeProductCanvasProps {
+  userOffsetRef: React.MutableRefObject<number>;
+  isDraggingRef: React.MutableRefObject<boolean>;
 }
 
 function CanisterModel({
@@ -16,12 +23,14 @@ function CanisterModel({
   rotation = [0, Math.PI * 2.5 - 0.40, 0],
   scale = 0.58,
   activeFlavor = 'blue-raspberry',
-}: ThreeProductCanvasProps) {
+  userOffsetRef,
+  isDraggingRef,
+}: CanisterModelInnerProps) {
   const groupRef = useRef<THREE.Group>(null);
   const targetPos = useRef(new THREE.Vector3(...position));
-  const targetRot = useRef(new THREE.Euler(...rotation));
 
   const [logoImage, setLogoImage] = useState<HTMLImageElement | null>(null);
+  const prevTargetRotY = useRef(rotation[1]);
 
   // Load real CORNER transparent logo image asset
   useEffect(() => {
@@ -33,19 +42,32 @@ function CanisterModel({
     };
   }, []);
 
-  // Frame loop with smooth lerping
+  // When base section target rotation changes (round switch), decay user offset back to 0
+  useEffect(() => {
+    if (Math.abs(rotation[1] - prevTargetRotY.current) > 0.05) {
+      prevTargetRotY.current = rotation[1];
+    }
+  }, [rotation]);
+
+  // Frame loop with smooth lerping & additive user rotation offset
   useFrame((state) => {
     if (!groupRef.current) return;
 
-    // Smooth lerp position (0.2 for responsive movement)
+    // Smoothly decay user rotation offset back to 0 when not dragging
+    if (!isDraggingRef.current) {
+      userOffsetRef.current = THREE.MathUtils.lerp(userOffsetRef.current, 0, 0.08);
+    }
+
+    // Smooth lerp position
     targetPos.current.set(...position);
     groupRef.current.position.lerp(targetPos.current, 0.2);
 
-    // Smooth lerp rotation (0.15 — fast enough to converge, smooth enough to look good)
-    targetRot.current.set(rotation[0], rotation[1], rotation[2]);
-    groupRef.current.rotation.x = THREE.MathUtils.lerp(groupRef.current.rotation.x, targetRot.current.x, 0.15);
-    groupRef.current.rotation.y = THREE.MathUtils.lerp(groupRef.current.rotation.y, targetRot.current.y, 0.15);
-    groupRef.current.rotation.z = THREE.MathUtils.lerp(groupRef.current.rotation.z, targetRot.current.z, 0.15);
+    // Effective target rotation = base section angle + user touch offset
+    const effectiveRotY = rotation[1] + userOffsetRef.current;
+
+    groupRef.current.rotation.x = THREE.MathUtils.lerp(groupRef.current.rotation.x, rotation[0], 0.15);
+    groupRef.current.rotation.y = THREE.MathUtils.lerp(groupRef.current.rotation.y, effectiveRotY, 0.15);
+    groupRef.current.rotation.z = THREE.MathUtils.lerp(groupRef.current.rotation.z, rotation[2], 0.15);
 
     // Smooth lerp scale
     const currentScale = groupRef.current.scale.x;
@@ -57,7 +79,7 @@ function CanisterModel({
     groupRef.current.position.y += Math.sin(t * 1.5) * 0.002;
   });
 
-  // Generate high-resolution 2D Canvas label texture matching canister-example.jpeg
+  // Generate high-resolution 2D Canvas label texture
   const labelTexture = useMemo(() => {
     if (typeof window === 'undefined') return null;
 
@@ -86,7 +108,6 @@ function CanisterModel({
     // 2. FRONT FACE BRANDING (Centered at frontX = 1536)
     const frontX = 1536;
 
-    // A. Logo Header
     if (logoImage) {
       ctx.save();
       ctx.drawImage(logoImage, frontX - 260, 100, 520, 210);
@@ -105,7 +126,6 @@ function CanisterModel({
       ctx.fillText('CORNER', frontX, 290);
     }
 
-    // Sub-header & Tagline
     ctx.fillStyle = '#00AEEF';
     ctx.font = '700 32px Montserrat, sans-serif';
     ctx.textAlign = 'center';
@@ -115,11 +135,10 @@ function CanisterModel({
     ctx.font = '600 22px Montserrat, sans-serif';
     ctx.fillText('WINNING IS DONE BETWEEN ROUNDS.', frontX, 375);
 
-    // B. Category Horizontal Band: ELECTROLYTE DRINK MIX
+    // Category Band
     const bandY = 410;
     const bandHeight = 70;
 
-    // Band background
     ctx.fillStyle = activeFlavor === 'watermelon' ? 'rgba(57, 181, 74, 0.18)' : 'rgba(0, 123, 255, 0.18)';
     ctx.fillRect(frontX - 420, bandY, 840, bandHeight);
 
@@ -131,11 +150,10 @@ function CanisterModel({
     ctx.font = '900 34px Montserrat, sans-serif';
     ctx.fillText('ELECTROLYTE DRINK MIX', frontX, bandY + 48);
 
-    // C. 3 Clinical Science Icons Row with Vertical Dividers
+    // 3 Clinical Science Icons Row
     const iconY = 540;
     const colSpacing = 240;
 
-    // Vertical divider lines
     ctx.strokeStyle = '#2F2F2F';
     ctx.lineWidth = 2;
     ctx.beginPath();
@@ -145,7 +163,6 @@ function CanisterModel({
     ctx.lineTo(frontX + 120, iconY + 70);
     ctx.stroke();
 
-    // Col 1: Precision Hydration (Droplet)
     ctx.strokeStyle = accentColor;
     ctx.lineWidth = 3;
     ctx.beginPath();
@@ -158,7 +175,6 @@ function CanisterModel({
     ctx.font = '600 18px Inter, sans-serif';
     ctx.fillText('HYDRATION', frontX - colSpacing, iconY + 56);
 
-    // Col 2: Optimal Electrolytes (Molecule/Atom)
     ctx.strokeStyle = accentColor;
     ctx.beginPath();
     ctx.arc(frontX, iconY - 10, 22, 0, Math.PI * 2);
@@ -170,7 +186,6 @@ function CanisterModel({
     ctx.font = '600 18px Inter, sans-serif';
     ctx.fillText('ELECTROLYTES', frontX, iconY + 56);
 
-    // Col 3: Performance Recovery (Shield)
     ctx.strokeStyle = accentColor;
     ctx.beginPath();
     ctx.arc(frontX + colSpacing, iconY - 10, 22, 0, Math.PI * 2);
@@ -182,7 +197,7 @@ function CanisterModel({
     ctx.font = '600 18px Inter, sans-serif';
     ctx.fillText('RECOVERY', frontX + colSpacing, iconY + 56);
 
-    // D. Main Flavor Headline
+    // Main Flavor Headline
     const flavorY = 710;
     ctx.fillStyle = accentColor;
     ctx.font = '900 48px Montserrat, sans-serif';
@@ -193,10 +208,9 @@ function CanisterModel({
     ctx.font = '700 22px Montserrat, sans-serif';
     ctx.fillText('NATURALLY FLAVORED', frontX, flavorY + 36);
 
-    // E. Bottom Specs Footer Row (Servings, Net Wt, Informed Sport Seal)
+    // Bottom Specs Footer Row
     const footerY = 850;
 
-    // Left: 30 SERVINGS
     ctx.fillStyle = '#FFFFFF';
     ctx.font = '900 52px Montserrat, sans-serif';
     ctx.textAlign = 'center';
@@ -205,7 +219,6 @@ function CanisterModel({
     ctx.font = '700 20px Montserrat, sans-serif';
     ctx.fillText('SERVINGS', frontX - 320, footerY + 28);
 
-    // Center: DIETARY SUPPLEMENT / NET WT. 15.2 OZ (432g)
     ctx.fillStyle = '#FFFFFF';
     ctx.font = '700 22px Montserrat, sans-serif';
     ctx.fillText('DIETARY SUPPLEMENT', frontX, footerY - 10);
@@ -213,7 +226,6 @@ function CanisterModel({
     ctx.font = '600 20px Inter, sans-serif';
     ctx.fillText('NET WT. 15.2 OZ (432g)', frontX, footerY + 18);
 
-    // Right: INFORMED SPORT SEAL BADGE
     ctx.strokeStyle = accentColor;
     ctx.lineWidth = 3;
     ctx.strokeRect(frontX + 240, footerY - 35, 160, 75);
@@ -236,7 +248,6 @@ function CanisterModel({
     ctx.textAlign = 'center';
     ctx.fillText('CLINICAL NUTRITION FACTS', backX, 180);
 
-    // Nutrition Facts Grid Container Box
     ctx.strokeStyle = '#333333';
     ctx.lineWidth = 3;
     ctx.strokeRect(backX - 300, 220, 600, 520);
@@ -248,7 +259,6 @@ function CanisterModel({
     ctx.fillStyle = '#2A2A2A';
     ctx.fillRect(backX - 280, 290, 560, 4);
 
-    // Table rows
     const rows = [
       ['Sodium (as Pink Himalayan Salt)', '500 mg', '22%'],
       ['Potassium (as Citrate)', '200 mg', '4%'],
@@ -283,7 +293,6 @@ function CanisterModel({
     ctx.textAlign = 'center';
     ctx.fillText('MANUFACTURED IN AN INFORMED SPORT CERTIFIED FACILITY', backX, 810);
 
-    // Create Three Texture
     const texture = new THREE.CanvasTexture(canvas);
     texture.wrapS = THREE.RepeatWrapping;
     texture.wrapT = THREE.ClampToEdgeWrapping;
@@ -312,7 +321,7 @@ function CanisterModel({
         />
       </mesh>
 
-      {/* Ribbed Matte-Black Cap / Lid (Matching canister-example.jpeg tall cap) */}
+      {/* Ribbed Matte-Black Cap / Lid */}
       <mesh position={[0, 1.85, 0]}>
         <cylinderGeometry args={[1.28, 1.28, 0.45, 64]} />
         <meshPhysicalMaterial roughness={0.75} metalness={0.05} clearcoat={0.05} color="#0B0B0B" />
@@ -338,15 +347,87 @@ export default function ThreeProductCanvas({
   rotation = [0, Math.PI * 2.5 - 0.40, 0],
   scale = 0.58,
   activeFlavor = 'watermelon',
+  enableTouchSpin = false,
+  onVerticalSwipe,
 }: ThreeProductCanvasProps) {
+  const userOffsetRef = useRef<number>(0);
+  const isDraggingRef = useRef<boolean>(false);
+  const startXRef = useRef<number>(0);
+  const startYRef = useRef<number>(0);
+  const lastXRef = useRef<number>(0);
+
+  // Touch gesture handlers for manual rotation & vertical round swipe fallback
+  const handleTouchStart = (e: React.TouchEvent) => {
+    if (!enableTouchSpin) return;
+    isDraggingRef.current = true;
+    startXRef.current = e.touches[0].clientX;
+    startYRef.current = e.touches[0].clientY;
+    lastXRef.current = e.touches[0].clientX;
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    if (!enableTouchSpin || !isDraggingRef.current) return;
+    const currentX = e.touches[0].clientX;
+    const deltaX = currentX - lastXRef.current;
+    
+    // Smooth additive Y-rotation based on drag
+    userOffsetRef.current += deltaX * 0.009;
+    lastXRef.current = currentX;
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (!enableTouchSpin) return;
+    if (isDraggingRef.current && e.changedTouches.length > 0) {
+      const endY = e.changedTouches[0].clientY;
+      const endX = e.changedTouches[0].clientX;
+      const diffY = startYRef.current - endY;
+      const diffX = startXRef.current - endX;
+
+      // If vertical drag movement is dominant over horizontal drag, trigger round transition
+      if (Math.abs(diffY) > 35 && Math.abs(diffY) > Math.abs(diffX) && onVerticalSwipe) {
+        onVerticalSwipe(diffY > 0 ? 'up' : 'down');
+      }
+    }
+    isDraggingRef.current = false;
+  };
+
+  // Mouse drag fallback for desktop / touch emulators
+  const handleMouseDown = (e: React.MouseEvent) => {
+    if (!enableTouchSpin) return;
+    isDraggingRef.current = true;
+    startXRef.current = e.clientX;
+    lastXRef.current = e.clientX;
+  };
+
+  const handleMouseMove = (e: React.MouseEvent) => {
+    if (!enableTouchSpin || !isDraggingRef.current) return;
+    const deltaX = e.clientX - lastXRef.current;
+    userOffsetRef.current += deltaX * 0.009;
+    lastXRef.current = e.clientX;
+  };
+
+  const handleMouseUp = () => {
+    isDraggingRef.current = false;
+  };
+
   return (
-    <div className="w-full h-full relative pointer-events-none">
+    <div
+      className={`w-full h-full relative ${
+        enableTouchSpin ? 'pointer-events-auto cursor-grab active:cursor-grabbing touch-pan-y' : 'pointer-events-none'
+      }`}
+      onTouchStart={handleTouchStart}
+      onTouchMove={handleTouchMove}
+      onTouchEnd={handleTouchEnd}
+      onMouseDown={handleMouseDown}
+      onMouseMove={handleMouseMove}
+      onMouseUp={handleMouseUp}
+      onMouseLeave={handleMouseUp}
+    >
       <Canvas
         camera={{ position: [0, 0, 7], fov: 45, near: 0.1, far: 1000 }}
         gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
         className="w-full h-full bg-transparent"
       >
-        {/* Realistic Lighting Rig */}
         <ambientLight intensity={0.3} />
         <directionalLight position={[5, 8, 5]} intensity={2.4} castShadow />
         <directionalLight position={[-5, 4, -3]} intensity={0.9} color="#FFFFFF" />
@@ -357,12 +438,13 @@ export default function ThreeProductCanvas({
           color={activeFlavor === 'watermelon' ? '#39B54A' : '#007BFF'}
         />
 
-        {/* 3D Canister Mesh */}
         <CanisterModel
           position={position}
           rotation={rotation}
           scale={scale}
           activeFlavor={activeFlavor}
+          userOffsetRef={userOffsetRef}
+          isDraggingRef={isDraggingRef}
         />
       </Canvas>
     </div>

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { stripeServer } from '@/lib/stripe/server';
 import Stripe from 'stripe';
+import { saveOrderFromStripeCheckout } from '@/lib/firestore/orders';
 
 export async function POST(req: NextRequest) {
   const signature = req.headers.get('stripe-signature');
@@ -17,14 +18,12 @@ export async function POST(req: NextRequest) {
   let event: Stripe.Event;
 
   try {
-    // Read raw body payload for cryptographic signature verification
     const rawBody = await req.text();
 
     if (!webhookSecret) {
       console.warn(
         '[Stripe Webhook Warning]: STRIPE_WEBHOOK_SECRET is not configured in env. Processing in dev fallback mode.'
       );
-      // In development mode without webhook secret, attempt parsing event payload directly for testing
       event = JSON.parse(rawBody) as Stripe.Event;
     } else {
       event = stripeServer.webhooks.constructEvent(rawBody, signature, webhookSecret);
@@ -39,22 +38,74 @@ export async function POST(req: NextRequest) {
 
   console.log(`[Stripe Webhook Received]: Event type ${event.type} [ID: ${event.id}]`);
 
-  // Handle specific Stripe payment lifecycle events
   try {
     switch (event.type) {
-      case 'payment_intent.succeeded': {
-        const paymentIntent = event.data.object as Stripe.PaymentIntent;
-        console.log(`[Order Processing]: PaymentIntent ${paymentIntent.id} succeeded for $${(paymentIntent.amount / 100).toFixed(2)} USD.`);
-        console.log(`[Metadata]:`, paymentIntent.metadata);
-        
-        // Callback hook to update customer orders and database statuses
-        await handlePaymentSuccess(paymentIntent);
+      case 'checkout.session.completed': {
+        const session = event.data.object as any;
+        console.log(`[Order Processing]: Checkout Session ${session.id} completed.`);
+
+        const customerDetails = session.customer_details || {};
+        const shippingDetails = session.shipping_details || {};
+        const shippingAddress = shippingDetails.address || customerDetails.address || {};
+        const metadata = session.metadata || {};
+
+        let items: any[] = [];
+        if (metadata.itemsJson) {
+          try {
+            items = JSON.parse(metadata.itemsJson);
+          } catch {
+            items = [];
+          }
+        }
+
+        if (items.length === 0) {
+          items = [
+            {
+              productId: metadata.productId || 'corner-hydration-formula',
+              name: metadata.productName || 'CORNER™ Hydration Formula',
+              flavor: metadata.flavor || 'Blue Raspberry',
+              quantity: parseInt(metadata.quantity || '1', 10),
+              unitPriceCents: session.amount_subtotal || session.amount_total || 4500,
+              lineTotalCents: session.amount_subtotal || session.amount_total || 4500,
+            },
+          ];
+        }
+
+        const shippingCostCents = session.shipping_cost?.amount_total || 0;
+        const subtotalCents = session.amount_subtotal || (session.amount_total - shippingCostCents);
+
+        const orderId = await saveOrderFromStripeCheckout({
+          sessionId: session.id,
+          paymentIntentId: session.payment_intent as string,
+          customerId: session.customer as string,
+          purchaserName: customerDetails.name || shippingDetails.name || 'Valued Purchaser',
+          purchaserEmail: customerDetails.email || '',
+          purchaserPhone: customerDetails.phone || shippingDetails.phone || undefined,
+          shippingAddress: {
+            line1: shippingAddress.line1 || 'Primary Address',
+            line2: shippingAddress.line2 || undefined,
+            city: shippingAddress.city || 'City',
+            state: shippingAddress.state || undefined,
+            postalCode: shippingAddress.postal_code || '00000',
+            country: shippingAddress.country || 'GB',
+          },
+          items,
+          subtotalCents,
+          deliveryPriceCents: shippingCostCents,
+          deliveryMethod: session.shipping_cost?.shipping_rate ? 'Stripe Shipping' : (shippingCostCents === 0 ? 'Free Launch Shipping' : 'Standard Shipping'),
+          taxCents: session.total_details?.amount_tax || 0,
+          totalAmountCents: session.amount_total || (subtotalCents + shippingCostCents),
+          currency: session.currency || 'gbp',
+          source: metadata.source || 'stripe-checkout',
+        });
+
+        console.log(`[Firestore Order Confirmation Saved]: Order ID ${orderId} created.`);
         break;
       }
 
-      case 'charge.succeeded': {
-        const charge = event.data.object as Stripe.Charge;
-        console.log(`[Charge Processing]: Charge ${charge.id} succeeded. Customer: ${charge.billing_details?.email || 'N/A'}`);
+      case 'payment_intent.succeeded': {
+        const paymentIntent = event.data.object as Stripe.PaymentIntent;
+        console.log(`[Order Processing]: PaymentIntent ${paymentIntent.id} succeeded for $${(paymentIntent.amount / 100).toFixed(2)} USD.`);
         break;
       }
 
@@ -76,12 +127,4 @@ export async function POST(req: NextRequest) {
       { status: 500 }
     );
   }
-}
-
-/**
- * Server side callback to update order status upon payment confirmation
- */
-async function handlePaymentSuccess(paymentIntent: Stripe.PaymentIntent) {
-  // Integrate order recording in Firestore / database if needed
-  console.log(`[Order Confirmation Saved]: Intent ID ${paymentIntent.id} marked as PAID.`);
 }

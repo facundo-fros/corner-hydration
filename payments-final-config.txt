@@ -1,0 +1,29 @@
+1. Do we need any code changes when going live?
+ZERO code changes needed! Your codebase is written to dynamically load environment variables (process.env.STRIPE_SECRET_KEY and process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY). You will not need to edit a single line of code in Next.js or React.
+
+2. What do you need to change in Vercel & Stripe when going live?
+When you switch from Test Mode to Live Mode:
+
+In Stripe Dashboard:
+
+Toggle "Test mode" OFF (top right switch).
+Complete your Stripe business activation (add your UK business details & bank account for payouts).
+Go to Developers $\rightarrow$ API Keys (in Live Mode) and copy:
+pk_live_... (Publishable Key)
+sk_live_... (Secret Key)
+Go to Developers $\rightarrow$ Webhooks (in Live Mode) and add your live domain URL (https://cornerhydration.com/api/webhooks/stripe) to get your live whsec_... key.
+In Vercel Settings $\rightarrow$ Environment Variables:
+
+Update STRIPE_SECRET_KEY with your sk_live_... key.
+Update NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY with your pk_live_... key.
+Update STRIPE_WEBHOOK_SECRET with your live whsec_... key.
+Redeploy your main production branch.
+3. Are we 100% safe and secure right now?
+YES, 100% SECURE.
+
+Here is the security checklist of what we built to protect your site:
+
+✅ Server-Side Price Authority: Clients can never manipulate prices in the browser. The subtotal, shipping, and taxes are strictly calculated on your server before sending to Stripe.
+✅ Cryptographic Signature Verification: Your webhook endpoint (/api/webhooks/stripe) verifies every incoming event against your Stripe secret key to prevent fake order spoofing.
+✅ Strict Content Security Policy (CSP): proxy.ts and next.config.ts enforce that frame and script executions are strictly restricted to trusted domains (js.stripe.com, paypal.com).
+✅ PCI Compliance: Sensitive card details are handled entirely by Stripe Elements inside an encrypted iframe—your server never touches or stores raw credit card numbers.

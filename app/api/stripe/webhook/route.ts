@@ -1,11 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import Stripe from 'stripe';
-import { createOrder } from '@/lib/firestore/orders';
+import { saveOrderFromStripeCheckout, updateOrderStatus } from '@/lib/firestore/orders';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || 'sk_test_placeholder', {});
 const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET || '';
 
-// Stripe requires the raw body to construct and verify the webhook event signature
 export async function POST(req: NextRequest) {
   try {
     const body = await req.text();
@@ -21,10 +20,8 @@ export async function POST(req: NextRequest) {
     let event: Stripe.Event;
 
     try {
-      // In development, if webhookSecret is the placeholder, we bypass verification 
-      // to make manual testing/mocking easier, but issue a strong warning.
       if (!webhookSecret || webhookSecret === 'whsec_placeholder') {
-        console.warn('WARNING: Stripe Webhook Secret is not configured. Webhook signature verification bypassed. DO NOT run this in production.');
+        console.warn('WARNING: Stripe Webhook Secret not set. Bypass active for dev testing.');
         event = JSON.parse(body) as Stripe.Event;
       } else {
         event = stripe.webhooks.constructEvent(body, signature, webhookSecret);
@@ -37,82 +34,104 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Process the event
-    console.log(`Stripe Webhook Event Received: ${event.type}`);
+    console.log(`[Stripe Webhook] Event Received: ${event.type}`);
 
     switch (event.type) {
       case 'checkout.session.completed': {
         const session = event.data.object as any;
-        
-        console.log(`Stripe checkout.session.completed for session ID: ${session.id}`);
+        console.log(`[Stripe Webhook] checkout.session.completed for session ID: ${session.id}`);
 
-        // Phase 2: Retrieve metadata and shipping details from checkout session, 
-        // create the order document in Firestore, and optionally update customer records.
         try {
-          const email = session.customer_details?.email || '';
-          const address = session.shipping_details?.address;
-          
-          // Construct the order structure
-          // In Phase 2, parse items stored in metadata:
-          // const items = JSON.parse(session.metadata?.items || '[]');
-          
-          const orderPayload = {
-            customerId: session.customer as string || 'guest_customer',
-            customerEmail: email,
-            items: [
-              {
-                productId: 'corner_pack_12', // placeholder product ID
-                name: 'CORNER Hydration + Energy (Pack of 12)',
-                quantity: 1,
-                priceAtPurchase: session.amount_total || 2999,
-              }
-            ],
-            totalAmount: session.amount_total || 2999,
-            currency: session.currency || 'usd',
-            status: 'completed' as const,
-            stripeSessionId: session.id,
-            shippingAddress: {
-              line1: address?.line1 || 'No address line 1',
-              line2: address?.line2 || undefined,
-              city: address?.city || 'Unknown City',
-              state: address?.state || undefined,
-              postalCode: address?.postal_code || '00000',
-              country: address?.country || 'US',
+          const customerDetails = session.customer_details || {};
+          const shippingDetails = session.shipping_details || {};
+          const shippingAddress = shippingDetails.address || customerDetails.address || {};
+          const metadata = session.metadata || {};
+
+          // Extract line items passed in metadata or retrieve from session
+          let items: any[] = [];
+          if (metadata.itemsJson) {
+            try {
+              items = JSON.parse(metadata.itemsJson);
+            } catch {
+              items = [];
             }
-          };
+          }
 
-          // Save order to firestore database
-          const orderId = await createOrder(orderPayload);
-          console.log(`Firestore Order successfully logged. ID: ${orderId}`);
+          // Fallback if no items array in metadata
+          if (items.length === 0) {
+            items = [
+              {
+                productId: metadata.productId || 'corner-hydration-formula',
+                name: metadata.productName || 'CORNER™ Hydration Formula',
+                flavor: metadata.flavor || 'Blue Raspberry',
+                quantity: parseInt(metadata.quantity || '1', 10),
+                unitPriceCents: session.amount_subtotal || session.amount_total || 4500,
+                lineTotalCents: session.amount_subtotal || session.amount_total || 4500,
+              },
+            ];
+          }
 
+          const shippingCostCents = session.shipping_cost?.amount_total || 0;
+          const subtotalCents = session.amount_subtotal || (session.amount_total - shippingCostCents);
+          const totalAmountCents = session.amount_total || (subtotalCents + shippingCostCents);
+
+          // Save complete order to Firestore
+          const orderId = await saveOrderFromStripeCheckout({
+            sessionId: session.id,
+            paymentIntentId: session.payment_intent as string,
+            customerId: session.customer as string,
+            purchaserName: customerDetails.name || shippingDetails.name || 'Valued Purchaser',
+            purchaserEmail: customerDetails.email || '',
+            purchaserPhone: customerDetails.phone || shippingDetails.phone || undefined,
+            shippingAddress: {
+              line1: shippingAddress.line1 || 'Primary Address Line',
+              line2: shippingAddress.line2 || undefined,
+              city: shippingAddress.city || 'City',
+              state: shippingAddress.state || undefined,
+              postalCode: shippingAddress.postal_code || '00000',
+              country: shippingAddress.country || 'GB',
+            },
+            items,
+            subtotalCents,
+            deliveryPriceCents: shippingCostCents,
+            deliveryMethod: session.shipping_cost?.shipping_rate ? 'Stripe Shipping' : (shippingCostCents === 0 ? 'Free Launch Shipping' : 'Standard Shipping'),
+            taxCents: session.total_details?.amount_tax || 0,
+            totalAmountCents,
+            currency: session.currency || 'gbp',
+            source: metadata.source || 'stripe-checkout',
+          });
+
+          console.log(`[Firestore Order Saved] Successfully created order in database. Firestore Order ID: ${orderId}`);
         } catch (dbError) {
-          console.error('Error writing order details to Firestore on Stripe success webhook:', dbError);
-          // Return a 500 status so Stripe knows the webhook processing failed and will retry
+          console.error('Error recording completed order in Firestore:', dbError);
           return NextResponse.json(
-            { error: 'Webhook processed by Stripe but failed to save order to database.' },
+            { error: 'Failed to write order record to Firestore database.' },
             { status: 500 }
           );
         }
         break;
       }
 
+      case 'payment_intent.succeeded': {
+        const paymentIntent = event.data.object as Stripe.PaymentIntent;
+        console.log(`[Stripe Webhook] payment_intent.succeeded ID: ${paymentIntent.id}`);
+        // Log intent details
+        break;
+      }
+
       case 'payment_intent.payment_failed': {
         const paymentIntent = event.data.object as Stripe.PaymentIntent;
-        console.warn(`Payment failed for Intent ID: ${paymentIntent.id}. Reason: ${paymentIntent.last_payment_error?.message}`);
-        // Phase 2: Mark order as failed in database if matching session is found
+        console.warn(`[Stripe Webhook] Payment failed for Intent ID: ${paymentIntent.id}. Reason: ${paymentIntent.last_payment_error?.message}`);
         break;
       }
 
       default:
-        // Other events can be handled here (e.g. refund requests, subscription updates)
-        console.log(`Unhandled Stripe event type: ${event.type}`);
+        console.log(`[Stripe Webhook] Unhandled event type: ${event.type}`);
     }
 
-    // Return a 200 to Stripe to acknowledge receipt of the event
     return NextResponse.json({ received: true }, { status: 200 });
-
   } catch (error: any) {
-    console.error('Webhook route error:', error);
+    console.error('Stripe Webhook route error:', error);
     return NextResponse.json(
       { error: 'Internal server error processing webhook.' },
       { status: 500 }

@@ -8,14 +8,15 @@ interface FormulaProductCanvasProps {
   activeFlavor?: 'watermelon' | 'blue-raspberry';
 }
 
-function FormulaCanisterMesh({ activeFlavor = 'blue-raspberry' }: { activeFlavor?: 'watermelon' | 'blue-raspberry' }) {
+function FormulaCanisterMesh({
+  activeFlavor = 'blue-raspberry',
+  manualRotY,
+}: {
+  activeFlavor?: 'watermelon' | 'blue-raspberry';
+  manualRotY: React.MutableRefObject<number>;
+}) {
   const meshRef = useRef<THREE.Group>(null);
   const [logoImage, setLogoImage] = useState<HTMLImageElement | null>(null);
-
-  // Manual Drag Rotation State: Canister spins purely around its own Y-axis without shifting X/Y!
-  const isDragging = useRef(false);
-  const previousMouseX = useRef(0);
-  const manualRotY = useRef(Math.PI * 2.5 - 0.40);
 
   // Load real CORNER transparent logo image asset
   useEffect(() => {
@@ -24,28 +25,6 @@ function FormulaCanisterMesh({ activeFlavor = 'blue-raspberry' }: { activeFlavor
     img.src = '/logo-corner-transparent.png';
     img.onload = () => {
       setLogoImage(img);
-    };
-  }, []);
-
-  // Window-level mouse listeners for butter-smooth Y-axis drag rotation
-  useEffect(() => {
-    const handlePointerMove = (e: PointerEvent) => {
-      if (!isDragging.current) return;
-      const deltaX = e.clientX - previousMouseX.current;
-      previousMouseX.current = e.clientX;
-      manualRotY.current += deltaX * 0.008;
-    };
-
-    const handlePointerUp = () => {
-      isDragging.current = false;
-    };
-
-    window.addEventListener('pointermove', handlePointerMove);
-    window.addEventListener('pointerup', handlePointerUp);
-
-    return () => {
-      window.removeEventListener('pointermove', handlePointerMove);
-      window.removeEventListener('pointerup', handlePointerUp);
     };
   }, []);
 
@@ -94,7 +73,7 @@ function FormulaCanisterMesh({ activeFlavor = 'blue-raspberry' }: { activeFlavor
     // 2. FRONT FACE BRANDING (Centered at frontX = 1536)
     const frontX = 1536;
 
-    // Logo Header
+    // A. Logo Header
     if (logoImage) {
       ctx.save();
       ctx.drawImage(logoImage, frontX - 260, 100, 520, 210);
@@ -123,11 +102,15 @@ function FormulaCanisterMesh({ activeFlavor = 'blue-raspberry' }: { activeFlavor
     ctx.font = '600 22px Montserrat, sans-serif';
     ctx.fillText('WINNING IS DONE BETWEEN ROUNDS.', frontX, 375);
 
-    // Category Horizontal Band: ELECTROLYTE DRINK MIX
+    // B. Category Horizontal Band: ELECTROLYTE DRINK MIX
     const bandY = 410;
     const bandHeight = 70;
 
-    ctx.fillStyle = activeFlavor === 'watermelon' ? 'rgba(57, 181, 74, 0.18)' : 'rgba(0, 123, 255, 0.18)';
+    // Band background
+    ctx.fillStyle =
+      activeFlavor === 'watermelon'
+        ? 'rgba(57, 181, 74, 0.18)'
+        : 'rgba(0, 123, 255, 0.18)';
     ctx.fillRect(frontX - 420, bandY, 840, bandHeight);
 
     ctx.strokeStyle = accentColor;
@@ -138,8 +121,11 @@ function FormulaCanisterMesh({ activeFlavor = 'blue-raspberry' }: { activeFlavor
     ctx.font = '900 34px Montserrat, sans-serif';
     ctx.fillText('ELECTROLYTE DRINK MIX', frontX, bandY + 48);
 
-    // 3 Clinical Science Icons Row
+    // C. 3 Clinical Science Icons Row with Vertical Dividers (PRECISION, OPTIMAL, PERFORMANCE)
     const iconY = 540;
+    const colSpacing = 240;
+
+    // Vertical divider lines
     ctx.strokeStyle = '#2F2F2F';
     ctx.lineWidth = 2;
     ctx.beginPath();
@@ -149,65 +135,111 @@ function FormulaCanisterMesh({ activeFlavor = 'blue-raspberry' }: { activeFlavor
     ctx.lineTo(frontX + 120, iconY + 70);
     ctx.stroke();
 
+    // Col 1: Precision Hydration (Droplet)
     ctx.strokeStyle = accentColor;
     ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.arc(frontX - 240, iconY + 10, 16, 0, Math.PI * 2);
+    ctx.arc(frontX - colSpacing, iconY - 10, 22, 0, Math.PI * 2);
     ctx.stroke();
-
     ctx.fillStyle = '#FFFFFF';
-    ctx.font = '700 18px Montserrat, sans-serif';
-    ctx.fillText('PRECISION', frontX - 240, iconY + 42);
+    ctx.font = '700 20px Montserrat, sans-serif';
+    ctx.fillText('PRECISION', frontX - colSpacing, iconY + 32);
     ctx.fillStyle = '#8A8A8A';
-    ctx.font = '500 15px Montserrat, sans-serif';
-    ctx.fillText('HYDRATION', frontX - 240, iconY + 62);
+    ctx.font = '600 18px Inter, sans-serif';
+    ctx.fillText('HYDRATION', frontX - colSpacing, iconY + 56);
 
+    // Col 2: Optimal Electrolytes (Molecule/Atom)
     ctx.strokeStyle = accentColor;
     ctx.beginPath();
-    ctx.arc(frontX, iconY + 10, 16, 0, Math.PI * 2);
+    ctx.arc(frontX, iconY - 10, 22, 0, Math.PI * 2);
     ctx.stroke();
-
     ctx.fillStyle = '#FFFFFF';
-    ctx.font = '700 18px Montserrat, sans-serif';
-    ctx.fillText('OPTIMAL', frontX, iconY + 42);
+    ctx.font = '700 20px Montserrat, sans-serif';
+    ctx.fillText('OPTIMAL', frontX, iconY + 32);
     ctx.fillStyle = '#8A8A8A';
-    ctx.font = '500 15px Montserrat, sans-serif';
-    ctx.fillText('ELECTROLYTES', frontX, iconY + 62);
+    ctx.font = '600 18px Inter, sans-serif';
+    ctx.fillText('ELECTROLYTES', frontX, iconY + 56);
 
+    // Col 3: Performance Recovery (Shield)
     ctx.strokeStyle = accentColor;
     ctx.beginPath();
-    ctx.arc(frontX + 240, iconY + 10, 16, 0, Math.PI * 2);
+    ctx.arc(frontX + colSpacing, iconY - 10, 22, 0, Math.PI * 2);
     ctx.stroke();
-
     ctx.fillStyle = '#FFFFFF';
-    ctx.font = '700 18px Montserrat, sans-serif';
-    ctx.fillText('PERFORMANCE', frontX + 240, iconY + 42);
+    ctx.font = '700 20px Montserrat, sans-serif';
+    ctx.fillText('PERFORMANCE', frontX + colSpacing, iconY + 32);
     ctx.fillStyle = '#8A8A8A';
-    ctx.font = '500 15px Montserrat, sans-serif';
-    ctx.fillText('RECOVERY', frontX + 240, iconY + 62);
+    ctx.font = '600 18px Inter, sans-serif';
+    ctx.fillText('RECOVERY', frontX + colSpacing, iconY + 56);
 
-    // Active Flavor Name Badge
-    const flavorY = 660;
-    const flavorName = activeFlavor === 'watermelon' ? 'WATERMELON & MINT' : 'BLUE RASPBERRY';
-    ctx.fillStyle = '#FFFFFF';
+    // D. Main Flavor Headline
+    const flavorY = 710;
+    ctx.fillStyle = accentColor;
     ctx.font = '900 48px Montserrat, sans-serif';
-    ctx.fillText(flavorName, frontX, flavorY + 45);
+    const flavorTitle =
+      activeFlavor === 'watermelon' ? 'WATERMELON & MINT' : 'BLUE RASPBERRY';
+    ctx.fillText(flavorTitle, frontX, flavorY);
 
     ctx.fillStyle = '#8A8A8A';
-    ctx.font = '600 20px Montserrat, sans-serif';
-    ctx.fillText('NET WT. 450G (15.8 OZ)  |  30 SERVINGS', frontX, flavorY + 85);
+    ctx.font = '700 22px Montserrat, sans-serif';
+    ctx.fillText('NATURALLY FLAVORED', frontX, flavorY + 36);
 
-    // 3. BACK PANEL BRANDING (Centered at backX = 512)
+    // E. Bottom Specs Footer Row (Servings, Net Wt, Informed Sport Seal)
+    const footerY = 850;
+
+    // Left: 30 SERVINGS
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = '900 52px Montserrat, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('30', frontX - 320, footerY);
+    ctx.fillStyle = '#8A8A8A';
+    ctx.font = '700 20px Montserrat, sans-serif';
+    ctx.fillText('SERVINGS', frontX - 320, footerY + 28);
+
+    // Center: DIETARY SUPPLEMENT / NET WT. 15.2 OZ (432g)
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = '700 22px Montserrat, sans-serif';
+    ctx.fillText('DIETARY SUPPLEMENT', frontX, footerY - 10);
+    ctx.fillStyle = '#8A8A8A';
+    ctx.font = '600 20px Inter, sans-serif';
+    ctx.fillText('NET WT. 15.2 OZ (432g)', frontX, footerY + 18);
+
+    // Right: INFORMED SPORT SEAL BADGE
+    ctx.strokeStyle = accentColor;
+    ctx.lineWidth = 3;
+    ctx.strokeRect(frontX + 240, footerY - 35, 160, 75);
+
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = '900 18px Montserrat, sans-serif';
+    ctx.fillText('INFORMED', frontX + 320, footerY - 12);
+    ctx.fillStyle = accentColor;
+    ctx.font = '900 22px Montserrat, sans-serif';
+    ctx.fillText('SPORT', frontX + 320, footerY + 10);
+    ctx.fillStyle = '#8A8A8A';
+    ctx.font = '600 12px Inter, sans-serif';
+    ctx.fillText('WE TEST - YOU TRUST', frontX + 320, footerY + 28);
+
+    // 3. BACK FACE BRANDING (Centered at backX = 512)
     const backX = 512;
 
     ctx.fillStyle = '#FFFFFF';
-    ctx.font = '900 40px Montserrat, sans-serif';
-    ctx.fillText('CLINICAL NUTRITIONAL FACTS', backX, 130);
+    ctx.font = '900 48px Montserrat, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('CLINICAL NUTRITION FACTS', backX, 180);
 
+    // Nutrition Facts Grid Container Box
     ctx.strokeStyle = '#333333';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(backX - 350, 160, 700, 490);
+    ctx.lineWidth = 3;
+    ctx.strokeRect(backX - 300, 220, 600, 520);
 
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = '700 28px Inter, sans-serif';
+    ctx.fillText('Serving Size: 1 Scoop (14.4g)', backX, 270);
+
+    ctx.fillStyle = '#2A2A2A';
+    ctx.fillRect(backX - 280, 290, 560, 4);
+
+    // Table rows
     const rows = [
       ['Sodium (as Pink Himalayan Salt)', '500 mg', '22%'],
       ['Potassium (as Citrate)', '200 mg', '4%'],
@@ -219,7 +251,7 @@ function FormulaCanisterMesh({ activeFlavor = 'blue-raspberry' }: { activeFlavor
     ];
 
     rows.forEach((row, idx) => {
-      const rowY = 210 + idx * 52;
+      const rowY = 340 + idx * 52;
       ctx.fillStyle = '#D6D6D6';
       ctx.font = '500 22px Inter, sans-serif';
       ctx.textAlign = 'left';
@@ -237,36 +269,28 @@ function FormulaCanisterMesh({ activeFlavor = 'blue-raspberry' }: { activeFlavor
       ctx.stroke();
     });
 
-    ctx.fillStyle = '#00AEEF';
-    ctx.font = '700 22px Montserrat, sans-serif';
+    ctx.fillStyle = '#8A8A8A';
+    ctx.font = '500 18px Inter, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('MANUFACTURED IN AN INFORMED SPORT CERTIFIED FACILITY', backX, 720);
+    ctx.fillText('MANUFACTURED IN AN INFORMED SPORT CERTIFIED FACILITY', backX, 810);
 
+    // Create Three Texture
     const texture = new THREE.CanvasTexture(canvas);
     texture.wrapS = THREE.RepeatWrapping;
     texture.wrapT = THREE.ClampToEdgeWrapping;
     texture.needsUpdate = true;
     return texture;
-  }, [logoImage, activeFlavor]);
+  }, [activeFlavor, logoImage]);
 
   return (
-    <group
-      ref={meshRef}
-      position={[0, -0.3, 0]}
-      scale={0.62}
-      onPointerDown={(e) => {
-        e.stopPropagation();
-        isDragging.current = true;
-        previousMouseX.current = e.clientX;
-      }}
-    >
-      {/* Metallic Top Rim / Joint Ring (Identical to v2) */}
+    <group ref={meshRef} position={[0, -0.3, 0]} scale={0.58}>
+      {/* Metallic Top Rim / Joint Ring */}
       <mesh position={[0, 1.62, 0]}>
         <cylinderGeometry args={[1.26, 1.26, 0.06, 64]} />
         <meshStandardMaterial metalness={0.9} roughness={0.15} color="#D0D0D0" />
       </mesh>
 
-      {/* Main Canister Body (Identical to v2) */}
+      {/* Main Canister Body */}
       <mesh position={[0, 0, 0]}>
         <cylinderGeometry args={[1.25, 1.25, 3.2, 64]} />
         <meshPhysicalMaterial
@@ -279,24 +303,66 @@ function FormulaCanisterMesh({ activeFlavor = 'blue-raspberry' }: { activeFlavor
         />
       </mesh>
 
-      {/* Ribbed Matte-Black Cap / Lid (Identical to v2) */}
+      {/* Ribbed Matte-Black Cap / Lid (Matching canister-example.jpeg tall cap) */}
       <mesh position={[0, 1.85, 0]}>
         <cylinderGeometry args={[1.28, 1.28, 0.45, 64]} />
         <meshPhysicalMaterial roughness={0.75} metalness={0.05} clearcoat={0.05} color="#0B0B0B" />
       </mesh>
 
-      {/* Metallic Bottom Rim (Identical to v2) */}
+      {/* Lid Cap Top Bevel Ring */}
+      <mesh position={[0, 2.08, 0]}>
+        <cylinderGeometry args={[1.23, 1.27, 0.04, 64]} />
+        <meshStandardMaterial metalness={0.8} roughness={0.2} color="#1A1A1A" />
+      </mesh>
+
+      {/* Canister Metallic Base Rim */}
       <mesh position={[0, -1.62, 0]}>
-        <cylinderGeometry args={[1.26, 1.26, 0.06, 64]} />
-        <meshStandardMaterial metalness={0.9} roughness={0.15} color="#D0D0D0" />
+        <cylinderGeometry args={[1.19, 1.23, 0.08, 64]} />
+        <meshStandardMaterial metalness={0.85} roughness={0.2} color="#777777" />
       </mesh>
     </group>
   );
 }
 
-export default function FormulaProductCanvas({ activeFlavor = 'watermelon' }: FormulaProductCanvasProps) {
+export default function FormulaProductCanvas({
+  activeFlavor = 'blue-raspberry',
+}: FormulaProductCanvasProps) {
+  const isDragging = useRef(false);
+  const previousMouseX = useRef(0);
+  const manualRotY = useRef(Math.PI * 2.5 - 0.4);
+
+  // Global window pointer listeners for drag rotation
+  useEffect(() => {
+    const handlePointerMove = (e: PointerEvent) => {
+      if (!isDragging.current) return;
+      const deltaX = e.clientX - previousMouseX.current;
+      previousMouseX.current = e.clientX;
+      manualRotY.current += deltaX * 0.008;
+    };
+
+    const handlePointerUp = () => {
+      isDragging.current = false;
+    };
+
+    window.addEventListener('pointermove', handlePointerMove);
+    window.addEventListener('pointerup', handlePointerUp);
+
+    return () => {
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('pointerup', handlePointerUp);
+    };
+  }, []);
+
+  const handlePointerDown = (e: React.PointerEvent) => {
+    isDragging.current = true;
+    previousMouseX.current = e.clientX;
+  };
+
   return (
-    <div className="w-full h-full relative cursor-grab active:cursor-grabbing">
+    <div
+      onPointerDown={handlePointerDown}
+      className="w-full h-full relative cursor-grab active:cursor-grabbing select-none"
+    >
       <Canvas
         camera={{ position: [0, 0, 7], fov: 45 }}
         gl={{ antialias: true, alpha: true }}
@@ -312,12 +378,12 @@ export default function FormulaProductCanvas({ activeFlavor = 'watermelon' }: Fo
           color={activeFlavor === 'watermelon' ? '#39B54A' : '#007BFF'}
         />
 
-        {/* Canister Mesh anchored at fixed position */}
-        <FormulaCanisterMesh activeFlavor={activeFlavor} />
+        {/* Canister Mesh anchored at fixed position with manual drag rotation */}
+        <FormulaCanisterMesh activeFlavor={activeFlavor} manualRotY={manualRotY} />
       </Canvas>
 
       {/* Drag Rotation Badge */}
-      <div className="absolute bottom-16 right-16 px-3 py-1 bg-[#141414]/90 border border-[#2A2A2A] text-[10px] font-mono text-[#00AEEF] uppercase tracking-widest pointer-events-none rounded-none backdrop-blur-sm shadow-md">
+      <div className="absolute bottom-16 right-12 lg:right-16 px-3 py-1 bg-[#141414]/90 border border-[#2A2A2A] text-[10px] font-mono text-[#00AEEF] uppercase tracking-widest pointer-events-none rounded-none backdrop-blur-sm shadow-md">
         <span>↔ DRAG TO ROTATE TIN (360°)</span>
       </div>
     </div>

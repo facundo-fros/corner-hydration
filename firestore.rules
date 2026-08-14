@@ -11,24 +11,47 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
-    // 2. PRODUCTS COLLECTION (Phase 2)
-    // Anyone can read product details to render the catalog.
-    // Product editing/creation is restricted to admin scripts (via Admin SDK) or admin users.
+    // 2. CONTENT CMS COLLECTION
+    // Public read access for dynamic landing and formula copy.
+    // Client-side modifications strictly blocked; CMS updates handled via Admin SDK.
+    match /content/{docId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // 3. PRODUCTS CATALOG COLLECTION
+    // Anyone can read product details to render the dynamic catalog.
+    // Product editing/creation is restricted to admin scripts (via Admin SDK).
     match /products/{productId} {
       allow read: if true;
       allow write: if false;
     }
 
-    // 3. ORDERS COLLECTION (Phase 2)
+    // 4. LEGAL COMPLIANCE DOCUMENTS COLLECTION
+    // Public read access for terms, privacy, refunds, and shipping.
+    // Writes strictly blocked to public clients.
+    match /legal/{docId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // 5. SITE SETTINGS COLLECTION
+    // Public read access for global brand settings, contact emails, and social links.
+    match /site_settings/{docId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // 6. ORDERS COLLECTION
     // Users can read only their own orders (validated by Auth UID match).
     // Writing is disabled for clients since orders are generated server-side 
-    // after Stripe payment confirmation.
+    // after Stripe payment webhook confirmation.
     match /orders/{orderId} {
       allow read: if request.auth != null && resource.data.customerId == request.auth.uid;
       allow write: if false;
     }
 
-    // 4. CUSTOMERS COLLECTION (Phase 2)
+    // 7. CUSTOMERS COLLECTION
     // Users can access their own profile metadata.
     // Created/modified server-side.
     match /customers/{customerId} {
