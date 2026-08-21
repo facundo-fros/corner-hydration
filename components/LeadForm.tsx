@@ -11,7 +11,6 @@ export default function LeadForm() {
     phone: '',
     city: '',
     country: '',
-    freeSamples: true,
     launchDiscounts: true,
     productUpdates: true,
   });
@@ -92,7 +91,6 @@ export default function LeadForm() {
             country: formData.country,
           },
           interests: {
-            freeSamples: formData.freeSamples,
             launchDiscounts: formData.launchDiscounts,
             productUpdates: formData.productUpdates,
           },
@@ -239,21 +237,6 @@ export default function LeadForm() {
 
         <div className="checkbox-group-label">I AGREE TO RECEIVE:</div>
 
-        <label className="checkbox-item" htmlFor="freeSamples">
-          <input
-            type="checkbox"
-            id="freeSamples"
-            name="freeSamples"
-            className="checkbox-input"
-            checked={formData.freeSamples}
-            onChange={handleChange}
-            disabled={loading}
-          />
-          <span className="checkbox-label">
-            Sample opportunities & trial offers
-          </span>
-        </label>
-
         <label className="checkbox-item" htmlFor="launchDiscounts">
           <input
             type="checkbox"
@@ -292,7 +275,7 @@ export default function LeadForm() {
           id="submit-lead-btn"
           disabled={loading}
         >
-          {loading ? <span className="spinner" id="form-spinner"></span> : 'Claim Early Access & Samples'}
+          {loading ? <span className="spinner" id="form-spinner"></span> : 'Claim Early Access'}
         </button>
 
         <p className="form-legal-notice">
