@@ -53,7 +53,7 @@ export default function Home() {
         <div className="overlay-perks" id="perks-panel">
           <div className="overlay-perk-item">
             <Sparkles className="overlay-perk-icon" size={16} />
-            <span>25% Launch Discount code sent to email</span>
+            <span>Launch Discount code sent to email</span>
           </div>
           <div className="overlay-perk-item">
             <Sparkles className="overlay-perk-icon" size={16} />
