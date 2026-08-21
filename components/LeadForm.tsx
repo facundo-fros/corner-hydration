@@ -115,7 +115,6 @@ export default function LeadForm() {
           phone: '',
           city: '',
           country: '',
-          freeSamples: true,
           launchDiscounts: true,
           productUpdates: true,
         });
