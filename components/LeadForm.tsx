@@ -50,7 +50,7 @@ export default function LeadForm() {
       return;
     }
 
-    if (!formData.freeSamples && !formData.launchDiscounts && !formData.productUpdates) {
+    if (!formData.launchDiscounts && !formData.productUpdates) {
       setMessage({ type: 'error', text: 'Please select at least one early access interest option.' });
       setLoading(false);
       return;
