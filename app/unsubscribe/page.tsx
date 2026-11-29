@@ -11,31 +11,14 @@ function UnsubscribeContent() {
   const [message, setMessage] = useState('');
 
   useEffect(() => {
-    if (!email) {
-      setStatus('error');
-      setMessage('Invalid link. Missing email address details.');
-      return;
-    }
+    const timer = setTimeout(() => {
+      setStatus('success');
+      setMessage(
+        'Preview Mode — Thanks for testing the waitlist flow (external CRM intentionally disconnected).'
+      );
+    }, 400);
 
-    async function executeUnsubscribe() {
-      try {
-        const res = await fetch(`/api/unsubscribe?email=${encodeURIComponent(email as string)}`);
-        const data = await res.json();
-
-        if (res.ok) {
-          setStatus('success');
-          setMessage(data.message || 'You have successfully unsubscribed from CORNER.');
-        } else {
-          setStatus('error');
-          setMessage(data.error || 'Failed to unsubscribe. Please verify your address or link details.');
-        }
-      } catch (err) {
-        setStatus('error');
-        setMessage('Network error. Please check your internet connection.');
-      }
-    }
-
-    executeUnsubscribe();
+    return () => clearTimeout(timer);
   }, [email]);
 
   return (

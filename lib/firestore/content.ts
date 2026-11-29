@@ -13,6 +13,14 @@ export * from '../content/defaults';
  * (Server-side only)
  */
 export async function getLandingContent(): Promise<LandingContent> {
+  if (
+    !process.env.FIREBASE_PROJECT_ID ||
+    !process.env.FIREBASE_CLIENT_EMAIL ||
+    !process.env.FIREBASE_PRIVATE_KEY
+  ) {
+    return DEFAULT_LANDING_CONTENT;
+  }
+
   try {
     const db = getAdminDb();
     const docRef = db.collection('content').doc('landing_v2');
@@ -31,8 +39,8 @@ export async function getLandingContent(): Promise<LandingContent> {
         updatedAt: data?.updatedAt || new Date().toISOString(),
       };
     }
-  } catch (error) {
-    console.warn('Using default landing content fallback (Firestore read skipped/failed):', error);
+  } catch {
+    // Fallback silently to default content in showcase/preview builds
   }
 
   return DEFAULT_LANDING_CONTENT;
@@ -43,6 +51,14 @@ export async function getLandingContent(): Promise<LandingContent> {
  * (Server-side only)
  */
 export async function getFormulaContent(): Promise<FormulaContent> {
+  if (
+    !process.env.FIREBASE_PROJECT_ID ||
+    !process.env.FIREBASE_CLIENT_EMAIL ||
+    !process.env.FIREBASE_PRIVATE_KEY
+  ) {
+    return DEFAULT_FORMULA_CONTENT;
+  }
+
   try {
     const db = getAdminDb();
     const docRef = db.collection('content').doc('formula_page');
@@ -73,8 +89,8 @@ export async function getFormulaContent(): Promise<FormulaContent> {
         updatedAt: data?.updatedAt || new Date().toISOString(),
       };
     }
-  } catch (error) {
-    console.warn('Using default formula content fallback (Firestore read skipped/failed):', error);
+  } catch {
+    // Fallback silently to default content in showcase/preview builds
   }
 
   return DEFAULT_FORMULA_CONTENT;

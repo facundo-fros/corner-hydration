@@ -1,13 +1,17 @@
 'use client';
 
 import React, { useState } from 'react';
-import Script from 'next/script';
-import { CheckCircle2, AlertCircle, ArrowRight } from 'lucide-react';
+import { CheckCircle2, AlertCircle, ArrowRight, Loader2, Mail, MessageSquare } from 'lucide-react';
 import { SectionNewsletterContent, DEFAULT_LANDING_CONTENT } from '@/lib/content/defaults';
 
 interface NewsletterSignupProps {
   content?: SectionNewsletterContent;
 }
+
+const WAITLIST_PREVIEW_MESSAGE =
+  'Preview Mode — Thanks for testing the waitlist flow (external CRM intentionally disconnected).';
+const CONTACT_PREVIEW_MESSAGE =
+  'Concept Preview — Message simulated. Direct form routing is disabled in this demo.';
 
 // Custom SVG Icons for Instagram, TikTok and X (Twitter)
 function InstagramIcon({ className }: { className?: string }) {
@@ -39,6 +43,8 @@ function TwitterXIcon({ className }: { className?: string }) {
 export default function NewsletterSignup({
   content = DEFAULT_LANDING_CONTENT.newsletter,
 }: NewsletterSignupProps) {
+  const [activeMode, setActiveMode] = useState<'waitlist' | 'contact'>('waitlist');
+
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -49,119 +55,149 @@ export default function NewsletterSignup({
     launchDiscounts: true,
   });
 
+  const [contactData, setContactData] = useState({
+    name: '',
+    email: '',
+    subject: '',
+    message: '',
+  });
+
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
-  const [errorMessage, setErrorMessage] = useState('');
+  const [feedbackMessage, setFeedbackMessage] = useState('');
 
   const data = content || DEFAULT_LANDING_CONTENT.newsletter;
 
-  const executeRecaptcha = async (actionName: string): Promise<string | null> => {
-    try {
-      const siteKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY;
-      if (!siteKey || typeof window === 'undefined' || !(window as any).grecaptcha) {
-        return 'client-token';
-      }
-      return await new Promise<string>((resolve) => {
-        (window as any).grecaptcha.ready(() => {
-          (window as any).grecaptcha.execute(siteKey, { action: actionName }).then((token: string) => {
-            resolve(token);
-          });
-        });
-      });
-    } catch {
-      return 'client-token';
-    }
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleWaitlistSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.name.trim() || !formData.email.trim() || !formData.city.trim() || !formData.country.trim()) {
       setStatus('error');
-      setErrorMessage('Please fill in all required fields.');
+      setFeedbackMessage('Please fill in all required fields.');
       return;
     }
 
     setStatus('submitting');
-    setErrorMessage('');
+    setFeedbackMessage('');
 
-    try {
-      const token = await executeRecaptcha('landing_early_access');
-      const res = await fetch('/api/leads', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: formData.name.trim(),
-          email: formData.email.trim(),
-          phone: formData.phone.trim(),
-          location: {
-            city: formData.city.trim(),
-            country: formData.country.trim(),
-          },
-          interests: {
-            freeSamples: formData.freeSamples,
-            launchDiscounts: formData.launchDiscounts,
-            productUpdates: true,
-          },
-          source: 'v2-landing-stage',
-          recaptchaToken: token || 'token',
-        }),
-      });
+    await new Promise((resolve) => setTimeout(resolve, 400));
 
-      const resData = await res.json();
-      if (!res.ok) {
-        throw new Error(resData.error || 'Failed to submit allocation reservation.');
-      }
+    setFormData({
+      name: '',
+      email: '',
+      phone: '',
+      city: '',
+      country: '',
+      freeSamples: true,
+      launchDiscounts: true,
+    });
+    setStatus('success');
+    setFeedbackMessage(WAITLIST_PREVIEW_MESSAGE);
+  };
 
-      setStatus('success');
-    } catch (err: any) {
+  const handleContactSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!contactData.name.trim() || !contactData.email.trim() || !contactData.message.trim()) {
       setStatus('error');
-      setErrorMessage(err.message || 'Submission failed. Please try again.');
+      setFeedbackMessage('Please fill in your name, email, and message.');
+      return;
     }
+
+    setStatus('submitting');
+    setFeedbackMessage('');
+
+    await new Promise((resolve) => setTimeout(resolve, 400));
+
+    setContactData({
+      name: '',
+      email: '',
+      subject: '',
+      message: '',
+    });
+    setStatus('success');
+    setFeedbackMessage(CONTACT_PREVIEW_MESSAGE);
+  };
+
+  const handleSocialPreview = (e: React.MouseEvent) => {
+    e.preventDefault();
+    setStatus('success');
+    setFeedbackMessage(WAITLIST_PREVIEW_MESSAGE);
   };
 
   return (
     <div className="max-w-7xl w-full mx-auto flex flex-col items-end text-right z-10 py-2">
-      {process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY && (
-        <Script
-          src={`https://www.google.com/recaptcha/api.js?render=${process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY}`}
-          strategy="lazyOnload"
-        />
-      )}
-
       {/* Right-Aligned High-Contrast Container (Canister sits on Left) */}
-      <div className="relative max-w-xl w-full bg-[#0B0B0B]/90 backdrop-blur-md border border-[#2A2A2A] p-6 md:p-8 flex flex-col items-start text-left space-y-4 rounded-none shadow-[0_0_50px_rgba(0,174,239,0.12)] ml-auto mr-0">
+      <div className="relative max-w-xl w-full bg-[#0B0B0B]/90 backdrop-blur-md border border-[#2A2A2A] p-6 md:p-8 flex flex-col items-start text-left space-y-3.5 rounded-none shadow-[0_0_50px_rgba(0,174,239,0.12)] ml-auto mr-0">
         {/* Subtle Ambient Glow */}
         <div className="absolute w-64 h-64 bg-[#00AEEF]/10 rounded-full filter blur-3xl pointer-events-none -z-10" />
 
-        {/* Badge */}
-        <div className="inline-flex items-center gap-2 px-3 py-1 border border-[#2A2A2A] text-xs font-mono uppercase tracking-widest text-[#00AEEF] rounded-none">
-          <span>{data.badgePrefix || 'RD 4'}</span>
-          <span className="text-[#8A8A8A]">//</span>
-          <span>{data.badgeLabel || 'EARLY ACCESS'}</span>
+        {/* Badge & Mode Switcher */}
+        <div className="w-full flex flex-wrap items-center justify-between gap-2">
+          <div className="inline-flex items-center gap-2 px-3 py-1 border border-[#2A2A2A] text-xs font-mono uppercase tracking-widest text-[#00AEEF] rounded-none">
+            <span>{data.badgePrefix || 'RD 4'}</span>
+            <span className="text-[#8A8A8A]">//</span>
+            <span>{activeMode === 'waitlist' ? data.badgeLabel || 'EARLY ACCESS' : 'DIRECT INQUIRY'}</span>
+          </div>
+
+          <div className="inline-flex border border-[#2A2A2A] bg-[#141414]">
+            <button
+              type="button"
+              onClick={() => {
+                setActiveMode('waitlist');
+                setStatus('idle');
+                setFeedbackMessage('');
+              }}
+              className={`px-2.5 py-1 text-[10px] font-mono font-bold uppercase tracking-wider flex items-center gap-1 transition-colors cursor-pointer ${
+                activeMode === 'waitlist'
+                  ? 'bg-[#00AEEF] text-black'
+                  : 'text-[#8A8A8A] hover:text-white'
+              }`}
+            >
+              <Mail className="w-3 h-3" />
+              <span>WAITLIST</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setActiveMode('contact');
+                setStatus('idle');
+                setFeedbackMessage('');
+              }}
+              className={`px-2.5 py-1 text-[10px] font-mono font-bold uppercase tracking-wider flex items-center gap-1 transition-colors cursor-pointer ${
+                activeMode === 'contact'
+                  ? 'bg-[#00AEEF] text-black'
+                  : 'text-[#8A8A8A] hover:text-white'
+              }`}
+            >
+              <MessageSquare className="w-3 h-3" />
+              <span>CONTACT</span>
+            </button>
+          </div>
         </div>
 
         {/* Heading */}
         <h2 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-[#FFFFFF] font-display uppercase leading-tight">
-          {data.headlineLine1 || 'RESERVE FIRST BATCH'} <br />
-          <span className="text-[#00AEEF]">{data.headlineAccent || 'ALLOCATION'}</span>
+          {activeMode === 'waitlist' ? (
+            <>
+              {data.headlineLine1 || 'RESERVE FIRST BATCH'} <br />
+              <span className="text-[#00AEEF]">{data.headlineAccent || 'ALLOCATION'}</span>
+            </>
+          ) : (
+            <>
+              DIRECT TEAM <br />
+              <span className="text-[#00AEEF]">CONTACT</span>
+            </>
+          )}
         </h2>
 
-        <p className="text-lg md:text-xl text-[#D6D6D6] max-w-md font-sans font-normal leading-relaxed">
-          {data.subtitle ||
-            'Join the exclusive VIP pre-launch list. Initial batch limited to 1,000 canisters worldwide.'}
+        <p className="text-base md:text-lg text-[#D6D6D6] max-w-md font-sans font-normal leading-relaxed">
+          {activeMode === 'waitlist'
+            ? data.subtitle ||
+              'Join the exclusive VIP pre-launch list. Initial batch limited to 1,000 canisters worldwide.'
+            : 'Reach out to our performance lab regarding athlete sponsorships, wholesale allocations, or press inquiries.'}
         </p>
 
-        {/* Form */}
-        {status === 'success' ? (
-          <div className="w-full max-w-md p-5 border border-[#00AEEF] bg-[#00AEEF]/10 text-center space-y-2 rounded-none animate-fade-in">
-            <p className="text-sm font-bold font-mono text-[#FFFFFF] uppercase tracking-wider">
-              ✓ YOU'RE IN THE CORNER
-            </p>
-            <p className="text-xs text-[#D6D6D6]">
-              Check your inbox for your early access verification details.
-            </p>
-          </div>
-        ) : (
-          <form onSubmit={handleSubmit} className="w-full max-w-md space-y-2.5">
+        {/* Waitlist Form */}
+        {activeMode === 'waitlist' ? (
+          <form onSubmit={handleWaitlistSubmit} className="w-full max-w-md space-y-2.5">
             {/* 1. Name & Email */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <input
@@ -170,6 +206,7 @@ export default function NewsletterSignup({
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 placeholder="FULL NAME *"
+                disabled={status === 'submitting'}
                 className="bg-[#141414] border border-[#2A2A2A] px-3.5 py-2.5 text-xs font-mono text-white placeholder:text-[#555] focus:outline-none focus:border-[#00AEEF] rounded-none transition-colors"
               />
               <input
@@ -178,6 +215,7 @@ export default function NewsletterSignup({
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                 placeholder="EMAIL ADDRESS *"
+                disabled={status === 'submitting'}
                 className="bg-[#141414] border border-[#2A2A2A] px-3.5 py-2.5 text-xs font-mono text-white placeholder:text-[#555] focus:outline-none focus:border-[#00AEEF] rounded-none transition-colors"
               />
             </div>
@@ -190,6 +228,7 @@ export default function NewsletterSignup({
                 value={formData.city}
                 onChange={(e) => setFormData({ ...formData, city: e.target.value })}
                 placeholder="CITY *"
+                disabled={status === 'submitting'}
                 className="bg-[#141414] border border-[#2A2A2A] px-3 py-2.5 text-xs font-mono text-white placeholder:text-[#555] focus:outline-none focus:border-[#00AEEF] rounded-none transition-colors"
               />
               <input
@@ -198,6 +237,7 @@ export default function NewsletterSignup({
                 value={formData.country}
                 onChange={(e) => setFormData({ ...formData, country: e.target.value })}
                 placeholder="COUNTRY *"
+                disabled={status === 'submitting'}
                 className="bg-[#141414] border border-[#2A2A2A] px-3 py-2.5 text-xs font-mono text-white placeholder:text-[#555] focus:outline-none focus:border-[#00AEEF] rounded-none transition-colors"
               />
               <input
@@ -205,6 +245,7 @@ export default function NewsletterSignup({
                 value={formData.phone}
                 onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                 placeholder="PHONE (OPTIONAL)"
+                disabled={status === 'submitting'}
                 className="bg-[#141414] border border-[#2A2A2A] px-3 py-2.5 text-xs font-mono text-white placeholder:text-[#555] focus:outline-none focus:border-[#00AEEF] rounded-none transition-colors"
               />
             </div>
@@ -233,8 +274,19 @@ export default function NewsletterSignup({
 
             {status === 'error' && (
               <p className="text-xs font-mono text-[#FF3B30] flex items-center gap-1">
-                <AlertCircle className="w-3.5 h-3.5 shrink-0" /> {errorMessage}
+                <AlertCircle className="w-3.5 h-3.5 shrink-0" /> {feedbackMessage}
               </p>
+            )}
+
+            {status === 'success' && feedbackMessage && (
+              <div
+                role="status"
+                aria-live="polite"
+                className="p-3 border border-[#00AEEF] bg-[#00AEEF]/10 text-white text-xs font-mono rounded-none flex items-start gap-2 animate-fade-in"
+              >
+                <CheckCircle2 className="w-4 h-4 text-[#00AEEF] shrink-0 mt-0.5" />
+                <span>{feedbackMessage}</span>
+              </div>
             )}
 
             {/* CTA Button */}
@@ -243,50 +295,127 @@ export default function NewsletterSignup({
               disabled={status === 'submitting'}
               className="w-full py-3.5 bg-[#00AEEF] text-[#0B0B0B] font-bold text-xs font-mono uppercase tracking-wider rounded-none hover:bg-[#0093C7] transition-all disabled:opacity-50 flex items-center justify-center space-x-2 cursor-pointer shadow-[0_0_20px_rgba(0,174,239,0.25)]"
             >
-              <span>{status === 'submitting' ? 'PROCESSING ALLOCATION...' : data.buttonText || 'RESERVE PRE-LAUNCH ACCESS'}</span>
-              <ArrowRight className="w-4 h-4" />
+              {status === 'submitting' ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <span>PROCESSING ALLOCATION...</span>
+                </>
+              ) : (
+                <>
+                  <span>{data.buttonText || 'RESERVE PRE-LAUNCH ACCESS'}</span>
+                  <ArrowRight className="w-4 h-4" />
+                </>
+              )}
             </button>
-
-            {/* Guarantee Text */}
-            <p className="text-[11px] font-mono text-[#8A8A8A] tracking-tight text-center sm:text-left">
-              {data.guaranteeText || 'NO SPAM. IMMEDIATE PROTOCOL DISCLOSURE.'}
-            </p>
-
-            {/* Social Media Links (Below CTA) */}
-            <div className="flex items-center space-x-3 pt-2">
-              <a
-                href="https://instagram.com/cornerhydration"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-2 border border-[#2A2A2A] bg-[#141414] hover:border-[#00AEEF] hover:bg-[#1a1a1a] text-[#8A8A8A] hover:text-[#00AEEF] transition-all"
-                aria-label="Instagram"
-              >
-                <InstagramIcon className="w-4 h-4" />
-              </a>
-
-              <a
-                href="https://tiktok.com/@cornerhydration"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-2 border border-[#2A2A2A] bg-[#141414] hover:border-[#00AEEF] hover:bg-[#1a1a1a] text-[#8A8A8A] hover:text-[#00AEEF] transition-all"
-                aria-label="TikTok"
-              >
-                <TikTokIcon className="w-4 h-4" />
-              </a>
-
-              <a
-                href="https://x.com/cornerhydration"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-2 border border-[#2A2A2A] bg-[#141414] hover:border-[#00AEEF] hover:bg-[#1a1a1a] text-[#8A8A8A] hover:text-[#00AEEF] transition-all"
-                aria-label="X (Twitter)"
-              >
-                <TwitterXIcon className="w-4 h-4" />
-              </a>
+          </form>
+        ) : (
+          /* Contact Form */
+          <form onSubmit={handleContactSubmit} className="w-full max-w-md space-y-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input
+                type="text"
+                required
+                value={contactData.name}
+                onChange={(e) => setContactData({ ...contactData, name: e.target.value })}
+                placeholder="FULL NAME *"
+                disabled={status === 'submitting'}
+                className="bg-[#141414] border border-[#2A2A2A] px-3.5 py-2.5 text-xs font-mono text-white placeholder:text-[#555] focus:outline-none focus:border-[#00AEEF] rounded-none transition-colors"
+              />
+              <input
+                type="email"
+                required
+                value={contactData.email}
+                onChange={(e) => setContactData({ ...contactData, email: e.target.value })}
+                placeholder="EMAIL ADDRESS *"
+                disabled={status === 'submitting'}
+                className="bg-[#141414] border border-[#2A2A2A] px-3.5 py-2.5 text-xs font-mono text-white placeholder:text-[#555] focus:outline-none focus:border-[#00AEEF] rounded-none transition-colors"
+              />
             </div>
+
+            <textarea
+              required
+              rows={2}
+              value={contactData.message}
+              onChange={(e) => setContactData({ ...contactData, message: e.target.value })}
+              placeholder="YOUR MESSAGE OR INQUIRY *"
+              disabled={status === 'submitting'}
+              className="w-full bg-[#141414] border border-[#2A2A2A] px-3.5 py-2 text-xs font-mono text-white placeholder:text-[#555] focus:outline-none focus:border-[#00AEEF] rounded-none transition-colors resize-none"
+            />
+
+            {status === 'error' && (
+              <p className="text-xs font-mono text-[#FF3B30] flex items-center gap-1">
+                <AlertCircle className="w-3.5 h-3.5 shrink-0" /> {feedbackMessage}
+              </p>
+            )}
+
+            {status === 'success' && feedbackMessage && (
+              <div
+                role="status"
+                aria-live="polite"
+                className="p-3 border border-[#00AEEF] bg-[#00AEEF]/10 text-white text-xs font-mono rounded-none flex items-start gap-2 animate-fade-in"
+              >
+                <CheckCircle2 className="w-4 h-4 text-[#00AEEF] shrink-0 mt-0.5" />
+                <span>{feedbackMessage}</span>
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={status === 'submitting'}
+              className="w-full py-3.5 bg-[#00AEEF] text-[#0B0B0B] font-bold text-xs font-mono uppercase tracking-wider rounded-none hover:bg-[#0093C7] transition-all disabled:opacity-50 flex items-center justify-center space-x-2 cursor-pointer shadow-[0_0_20px_rgba(0,174,239,0.25)]"
+            >
+              {status === 'submitting' ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <span>DISPATCHING MESSAGE...</span>
+                </>
+              ) : (
+                <>
+                  <span>SEND DIRECT MESSAGE</span>
+                  <ArrowRight className="w-4 h-4" />
+                </>
+              )}
+            </button>
           </form>
         )}
+
+        {/* Guarantee Text & Social Media Links */}
+        <div className="w-full max-w-md flex items-center justify-between pt-1">
+          <p className="text-[11px] font-mono text-[#8A8A8A] tracking-tight">
+            {data.guaranteeText || 'NO SPAM. IMMEDIATE PROTOCOL DISCLOSURE.'}
+          </p>
+
+          <div className="flex items-center space-x-2">
+            <button
+              type="button"
+              onClick={handleSocialPreview}
+              className="p-2 border border-[#2A2A2A] bg-[#141414] hover:border-[#00AEEF] hover:bg-[#1a1a1a] text-[#8A8A8A] hover:text-[#00AEEF] transition-all cursor-pointer"
+              aria-label="Instagram"
+            >
+              <InstagramIcon className="w-4 h-4" />
+            </button>
+
+            <button
+              type="button"
+              onClick={handleSocialPreview}
+              className="p-2 border border-[#2A2A2A] bg-[#141414] hover:border-[#00AEEF] hover:bg-[#1a1a1a] text-[#8A8A8A] hover:text-[#00AEEF] transition-all cursor-pointer"
+              aria-label="TikTok"
+            >
+              <TikTokIcon className="w-4 h-4" />
+            </button>
+
+            <button
+              type="button"
+              onClick={handleSocialPreview}
+              className="p-2 border border-[#2A2A2A] bg-[#141414] hover:border-[#00AEEF] hover:bg-[#1a1a1a] text-[#8A8A8A] hover:text-[#00AEEF] transition-all cursor-pointer"
+              aria-label="X (Twitter)"
+            >
+              <TwitterXIcon className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   );
 }
+

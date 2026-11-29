@@ -145,39 +145,21 @@ export default function MobileTacticalCarousel({
     setAllocationStatus('submitting');
     setAllocationMsg('');
 
-    try {
-      const res = await fetch('/api/leads', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: formData.name.trim(),
-          email: formData.email.trim(),
-          phone: formData.phone.trim(),
-          location: {
-            city: formData.city.trim(),
-            country: formData.country.trim(),
-          },
-          interests: {
-            freeSamples: formData.freeSamples,
-            launchDiscounts: formData.launchDiscounts,
-            productUpdates: true,
-          },
-          source: 'v2-mobile-carousel',
-          recaptchaToken: 'mobile-client-token',
-        }),
-      });
+    await new Promise((resolve) => setTimeout(resolve, 400));
 
-      const resData = await res.json();
-      if (!res.ok) {
-        throw new Error(resData.error || 'Failed to submit allocation reservation.');
-      }
-
-      setAllocationStatus('success');
-      setAllocationMsg('Allocation reserved! Check your inbox for confirmation.');
-    } catch (err: any) {
-      setAllocationStatus('error');
-      setAllocationMsg(err.message || 'Submission failed. Please retry.');
-    }
+    setFormData({
+      name: '',
+      email: '',
+      phone: '',
+      city: '',
+      country: '',
+      freeSamples: true,
+      launchDiscounts: true,
+    });
+    setAllocationStatus('success');
+    setAllocationMsg(
+      'Preview Mode — Thanks for testing the waitlist flow (external CRM intentionally disconnected).'
+    );
   };
 
   // 3D Canister Transform state per round — Scale 0.88 (Mathematically Verified)
@@ -565,132 +547,164 @@ export default function MobileTacticalCarousel({
                     'Join the exclusive VIP pre-launch list. Initial batch limited to 1,000 canisters worldwide.'}
                 </p>
 
-                {allocationStatus === 'success' ? (
-                  <div className="w-full p-3 border border-[#00AEEF] bg-[#00AEEF]/10 text-center space-y-1 rounded-none">
-                    <p className="text-xs font-bold font-mono text-white uppercase">✓ YOU'RE IN THE CORNER</p>
-                    <p className="text-[11px] text-[#D6D6D6]">{allocationMsg || 'Check your inbox for verification details.'}</p>
-                  </div>
-                ) : (
-                  <form onSubmit={handleAllocationSubmit} className="space-y-1.5 pt-0.5">
-                    {/* Row 1: Name & Email */}
-                    <div className="grid grid-cols-2 gap-1.5">
-                      <input
-                        type="text"
-                        required
-                        placeholder="FULL NAME *"
-                        value={formData.name}
-                        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                        className="w-full px-2 py-1.5 bg-[#141414] border border-[#2A2A2A] text-white text-xs font-mono placeholder:text-[#555] focus:outline-none focus:border-[#00AEEF]"
-                      />
-                      <input
-                        type="email"
-                        required
-                        placeholder="EMAIL *"
-                        value={formData.email}
-                        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                        className="w-full px-2 py-1.5 bg-[#141414] border border-[#2A2A2A] text-white text-xs font-mono placeholder:text-[#555] focus:outline-none focus:border-[#00AEEF]"
-                      />
-                    </div>
-
-                    {/* Row 2: City, Country, Phone */}
-                    <div className="grid grid-cols-3 gap-1.5">
-                      <input
-                        type="text"
-                        required
-                        placeholder="CITY *"
-                        value={formData.city}
-                        onChange={(e) => setFormData({ ...formData, city: e.target.value })}
-                        className="w-full px-2 py-1.5 bg-[#141414] border border-[#2A2A2A] text-white text-xs font-mono placeholder:text-[#555] focus:outline-none focus:border-[#00AEEF]"
-                      />
-                      <input
-                        type="text"
-                        required
-                        placeholder="COUNTRY *"
-                        value={formData.country}
-                        onChange={(e) => setFormData({ ...formData, country: e.target.value })}
-                        className="w-full px-2 py-1.5 bg-[#141414] border border-[#2A2A2A] text-white text-xs font-mono placeholder:text-[#555] focus:outline-none focus:border-[#00AEEF]"
-                      />
-                      <input
-                        type="tel"
-                        placeholder="PHONE"
-                        value={formData.phone}
-                        onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                        className="w-full px-2 py-1.5 bg-[#141414] border border-[#2A2A2A] text-white text-xs font-mono placeholder:text-[#555] focus:outline-none focus:border-[#00AEEF]"
-                      />
-                    </div>
-
-                    {/* Checkboxes */}
-                    <div className="flex items-center justify-between text-[9px] font-mono text-[#D6D6D6] pt-0.5">
-                      <label className="flex items-center gap-1 cursor-pointer">
-                        <input
-                          type="checkbox"
-                          checked={formData.freeSamples}
-                          onChange={(e) => setFormData({ ...formData, freeSamples: e.target.checked })}
-                          className="accent-[#00AEEF] w-3 h-3"
-                        />
-                        <span>Free Samples</span>
-                      </label>
-                      <label className="flex items-center gap-1 cursor-pointer">
-                        <input
-                          type="checkbox"
-                          checked={formData.launchDiscounts}
-                          onChange={(e) => setFormData({ ...formData, launchDiscounts: e.target.checked })}
-                          className="accent-[#00AEEF] w-3 h-3"
-                        />
-                        <span>Launch Discounts</span>
-                      </label>
-                    </div>
-
-                    {allocationStatus === 'error' && (
-                      <p className="text-[10px] font-mono text-[#FF3B30] flex items-center gap-1">
-                        <AlertCircle className="w-3 h-3 shrink-0" /> {allocationMsg}
-                      </p>
-                    )}
-
-                    {/* CTA Button */}
-                    <button
-                      type="submit"
+                <form onSubmit={handleAllocationSubmit} className="space-y-1.5 pt-0.5">
+                  {/* Row 1: Name & Email */}
+                  <div className="grid grid-cols-2 gap-1.5">
+                    <input
+                      type="text"
+                      required
+                      placeholder="FULL NAME *"
+                      value={formData.name}
                       disabled={allocationStatus === 'submitting'}
-                      className="w-full py-2 bg-[#00AEEF] hover:bg-[#0093C7] text-black font-sans font-black text-xs uppercase tracking-widest flex items-center justify-center space-x-1.5 shadow-[0_0_15px_rgba(0,174,239,0.3)] cursor-pointer"
+                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                      className="w-full px-2 py-1.5 bg-[#141414] border border-[#2A2A2A] text-white text-xs font-mono placeholder:text-[#555] focus:outline-none focus:border-[#00AEEF]"
+                    />
+                    <input
+                      type="email"
+                      required
+                      placeholder="EMAIL *"
+                      value={formData.email}
+                      disabled={allocationStatus === 'submitting'}
+                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                      className="w-full px-2 py-1.5 bg-[#141414] border border-[#2A2A2A] text-white text-xs font-mono placeholder:text-[#555] focus:outline-none focus:border-[#00AEEF]"
+                    />
+                  </div>
+
+                  {/* Row 2: City, Country, Phone */}
+                  <div className="grid grid-cols-3 gap-1.5">
+                    <input
+                      type="text"
+                      required
+                      placeholder="CITY *"
+                      value={formData.city}
+                      disabled={allocationStatus === 'submitting'}
+                      onChange={(e) => setFormData({ ...formData, city: e.target.value })}
+                      className="w-full px-2 py-1.5 bg-[#141414] border border-[#2A2A2A] text-white text-xs font-mono placeholder:text-[#555] focus:outline-none focus:border-[#00AEEF]"
+                    />
+                    <input
+                      type="text"
+                      required
+                      placeholder="COUNTRY *"
+                      value={formData.country}
+                      disabled={allocationStatus === 'submitting'}
+                      onChange={(e) => setFormData({ ...formData, country: e.target.value })}
+                      className="w-full px-2 py-1.5 bg-[#141414] border border-[#2A2A2A] text-white text-xs font-mono placeholder:text-[#555] focus:outline-none focus:border-[#00AEEF]"
+                    />
+                    <input
+                      type="tel"
+                      placeholder="PHONE"
+                      value={formData.phone}
+                      disabled={allocationStatus === 'submitting'}
+                      onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                      className="w-full px-2 py-1.5 bg-[#141414] border border-[#2A2A2A] text-white text-xs font-mono placeholder:text-[#555] focus:outline-none focus:border-[#00AEEF]"
+                    />
+                  </div>
+
+                  {/* Checkboxes */}
+                  <div className="flex items-center justify-between text-[9px] font-mono text-[#D6D6D6] pt-0.5">
+                    <label className="flex items-center gap-1 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={formData.freeSamples}
+                        onChange={(e) => setFormData({ ...formData, freeSamples: e.target.checked })}
+                        className="accent-[#00AEEF] w-3 h-3"
+                      />
+                      <span>Free Samples</span>
+                    </label>
+                    <label className="flex items-center gap-1 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={formData.launchDiscounts}
+                        onChange={(e) => setFormData({ ...formData, launchDiscounts: e.target.checked })}
+                        className="accent-[#00AEEF] w-3 h-3"
+                      />
+                      <span>Launch Discounts</span>
+                    </label>
+                  </div>
+
+                  {allocationStatus === 'error' && (
+                    <p className="text-[10px] font-mono text-[#FF3B30] flex items-center gap-1">
+                      <AlertCircle className="w-3 h-3 shrink-0" /> {allocationMsg}
+                    </p>
+                  )}
+
+                  {allocationStatus === 'success' && allocationMsg && (
+                    <div
+                      role="status"
+                      aria-live="polite"
+                      className="w-full p-2.5 border border-[#00AEEF] bg-[#00AEEF]/10 text-left rounded-none"
                     >
-                      <span>{allocationStatus === 'submitting' ? 'RESERVING...' : newsletterContent.buttonText || 'RESERVE PRE-LAUNCH ACCESS'}</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
+                      <p className="text-[11px] font-mono text-white leading-snug">{allocationMsg}</p>
+                    </div>
+                  )}
+
+                  {/* CTA Button */}
+                  <button
+                    type="submit"
+                    disabled={allocationStatus === 'submitting'}
+                    className="w-full py-2 bg-[#00AEEF] hover:bg-[#0093C7] text-black font-sans font-black text-xs uppercase tracking-widest flex items-center justify-center space-x-1.5 shadow-[0_0_15px_rgba(0,174,239,0.3)] cursor-pointer disabled:opacity-50"
+                  >
+                    {allocationStatus === 'submitting' ? (
+                      <>
+                        <svg className="animate-spin h-3.5 w-3.5 text-black" viewBox="0 0 24 24">
+                          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
+                          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                        </svg>
+                        <span>RESERVING...</span>
+                      </>
+                    ) : (
+                      <>
+                        <span>{newsletterContent.buttonText || 'RESERVE PRE-LAUNCH ACCESS'}</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </>
+                    )}
+                  </button>
+
+                  {/* Social Media Links (Below CTA) */}
+                  <div className="flex items-center justify-center space-x-3 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAllocationStatus('success');
+                        setAllocationMsg(
+                          'Preview Mode — Thanks for testing the waitlist flow (external CRM intentionally disconnected).'
+                        );
+                      }}
+                      className="p-1.5 border border-[#2A2A2A] bg-[#141414] hover:border-[#00AEEF] hover:bg-[#1a1a1a] text-[#8A8A8A] hover:text-[#00AEEF] transition-all cursor-pointer"
+                      aria-label="Instagram"
+                    >
+                      <InstagramIcon className="w-3.5 h-3.5" />
                     </button>
 
-                    {/* Social Media Links (Below CTA) */}
-                    <div className="flex items-center justify-center space-x-3 pt-1">
-                      <a
-                        href="https://instagram.com/cornerhydration"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="p-1.5 border border-[#2A2A2A] bg-[#141414] hover:border-[#00AEEF] hover:bg-[#1a1a1a] text-[#8A8A8A] hover:text-[#00AEEF] transition-all"
-                        aria-label="Instagram"
-                      >
-                        <InstagramIcon className="w-3.5 h-3.5" />
-                      </a>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAllocationStatus('success');
+                        setAllocationMsg(
+                          'Preview Mode — Thanks for testing the waitlist flow (external CRM intentionally disconnected).'
+                        );
+                      }}
+                      className="p-1.5 border border-[#2A2A2A] bg-[#141414] hover:border-[#00AEEF] hover:bg-[#1a1a1a] text-[#8A8A8A] hover:text-[#00AEEF] transition-all cursor-pointer"
+                      aria-label="TikTok"
+                    >
+                      <TikTokIcon className="w-3.5 h-3.5" />
+                    </button>
 
-                      <a
-                        href="https://tiktok.com/@cornerhydration"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="p-1.5 border border-[#2A2A2A] bg-[#141414] hover:border-[#00AEEF] hover:bg-[#1a1a1a] text-[#8A8A8A] hover:text-[#00AEEF] transition-all"
-                        aria-label="TikTok"
-                      >
-                        <TikTokIcon className="w-3.5 h-3.5" />
-                      </a>
-
-                      <a
-                        href="https://x.com/cornerhydration"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="p-1.5 border border-[#2A2A2A] bg-[#141414] hover:border-[#00AEEF] hover:bg-[#1a1a1a] text-[#8A8A8A] hover:text-[#00AEEF] transition-all"
-                        aria-label="X (Twitter)"
-                      >
-                        <TwitterXIcon className="w-3.5 h-3.5" />
-                      </a>
-                    </div>
-                  </form>
-                )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAllocationStatus('success');
+                        setAllocationMsg(
+                          'Preview Mode — Thanks for testing the waitlist flow (external CRM intentionally disconnected).'
+                        );
+                      }}
+                      className="p-1.5 border border-[#2A2A2A] bg-[#141414] hover:border-[#00AEEF] hover:bg-[#1a1a1a] text-[#8A8A8A] hover:text-[#00AEEF] transition-all cursor-pointer"
+                      aria-label="X (Twitter)"
+                    >
+                      <TwitterXIcon className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </form>
               </div>
             )}
           </div>

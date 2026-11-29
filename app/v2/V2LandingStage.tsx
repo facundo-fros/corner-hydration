@@ -50,7 +50,17 @@ export default function V2LandingStage({
   const scrollToR3 = () => {
     if (typeof window === 'undefined') return;
     const stageTop = stageRef.current ? stageRef.current.offsetTop : 0;
-    const targetScroll = stageTop + 6500 * 0.58;
+    const targetScroll = stageTop + 9000 * 0.68;
+    window.scrollTo({
+      top: targetScroll,
+      behavior: 'smooth',
+    });
+  };
+
+  const scrollToR4 = () => {
+    if (typeof window === 'undefined') return;
+    const stageTop = stageRef.current ? stageRef.current.offsetTop : 0;
+    const targetScroll = stageTop + 9000 * 0.95;
     window.scrollTo({
       top: targetScroll,
       behavior: 'smooth',
@@ -370,7 +380,11 @@ export default function V2LandingStage({
             ref={round1Ref}
             className="absolute inset-0 w-full h-full flex flex-col justify-start pt-4 lg:pt-6 xl:pt-8 items-start opacity-100 pointer-events-auto"
           >
-            <Hero activeFlavor={activeFlavor} content={content?.hero} />
+            <Hero
+              activeFlavor={activeFlavor}
+              content={content?.hero}
+              onPrimaryCtaClick={scrollToR4}
+            />
           </div>
 
           {/* Round 2: Clinical Science Section */}

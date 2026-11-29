@@ -2,8 +2,6 @@
 
 import React, { useState, useEffect } from 'react';
 import { useCartStore, MAX_STOCK_PER_ITEM } from '@/lib/store/cartStore';
-import { Elements } from '@stripe/react-stripe-js';
-import { getStripeClient } from '@/lib/stripe/client';
 import { StripeCheckoutForm } from './StripeCheckoutForm';
 import { X, Trash2, Plus, Minus, ShieldCheck, Droplet, Atom, ShoppingBag } from 'lucide-react';
 
@@ -22,18 +20,17 @@ export const CartDrawer: React.FC = () => {
   } = useCartStore();
 
   const [checkoutStep, setCheckoutStep] = useState<'cart' | 'checkout' | 'success'>('cart');
-  const [clientSecret, setClientSecret] = useState<string | null>(null);
   const [isLoadingSecret, setIsLoadingSecret] = useState(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
 
   // Reset checkout state when drawer closes
   useEffect(() => {
     if (!isOpen) {
-      setTimeout(() => {
+      const timer = setTimeout(() => {
         setCheckoutStep('cart');
-        setClientSecret(null);
         setCheckoutError(null);
       }, 300);
+      return () => clearTimeout(timer);
     }
   }, [isOpen]);
 
@@ -43,29 +40,10 @@ export const CartDrawer: React.FC = () => {
     setIsLoadingSecret(true);
     setCheckoutError(null);
 
-    try {
-      const response = await fetch('/api/checkout/create-intent', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          items: items.map((item) => ({ id: item.id, quantity: item.quantity })),
-        }),
-      });
+    await new Promise((resolve) => setTimeout(resolve, 400));
 
-      const data = await response.json();
-
-      if (!response.ok || !data.clientSecret) {
-        throw new Error(data.error || 'Failed to initialize payment gateway.');
-      }
-
-      setClientSecret(data.clientSecret);
-      setCheckoutStep('checkout');
-    } catch (err: any) {
-      console.error('[Checkout Error]:', err);
-      setCheckoutError(err.message || 'Unable to connect to Stripe server.');
-    } finally {
-      setIsLoadingSecret(false);
-    }
+    setIsLoadingSecret(false);
+    setCheckoutStep('checkout');
   };
 
   const subtotalCents = getSubtotalCents();
@@ -180,31 +158,13 @@ export const CartDrawer: React.FC = () => {
             </>
           )}
 
-          {checkoutStep === 'checkout' && clientSecret && (
+          {checkoutStep === 'checkout' && (
             <div className="space-y-4">
-              <Elements
-                stripe={getStripeClient()}
-                options={{
-                  clientSecret,
-                  appearance: {
-                    theme: 'night',
-                    variables: {
-                      colorBackground: '#0B0B0B',
-                      colorText: '#FFFFFF',
-                      colorPrimary: '#00AEEF',
-                      colorDanger: '#FF4D4D',
-                      fontFamily: 'Inter, sans-serif',
-                      borderRadius: '0px',
-                    },
-                  },
-                }}
-              >
-                <StripeCheckoutForm
-                  totalCents={totalCents}
-                  onSuccess={() => setCheckoutStep('success')}
-                  onCancel={() => setCheckoutStep('cart')}
-                />
-              </Elements>
+              <StripeCheckoutForm
+                totalCents={totalCents}
+                onSuccess={() => setCheckoutStep('success')}
+                onCancel={() => setCheckoutStep('cart')}
+              />
             </div>
           )}
 

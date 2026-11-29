@@ -13,22 +13,28 @@ export type LegalDocType = 'privacy' | 'terms' | 'refunds' | 'shipping' | 'cooki
  * Retrieves a dynamic legal document from Firestore with fallback to authoritative default templates.
  */
 export async function getLegalDoc(id: LegalDocType): Promise<LegalDocument> {
-  try {
-    const db = getAdminDb();
-    const docRef = db.collection('legal').doc(id);
-    const docSnap = await docRef.get();
-    
-    if (docSnap.exists) {
-      const data = docSnap.data();
-      return {
-        id,
-        title: data?.title || getTitleForDoc(id),
-        lastUpdated: data?.lastUpdated || new Date().toLocaleDateString(),
-        content: data?.content || '',
-      };
+  if (
+    process.env.FIREBASE_PROJECT_ID &&
+    process.env.FIREBASE_CLIENT_EMAIL &&
+    process.env.FIREBASE_PRIVATE_KEY
+  ) {
+    try {
+      const db = getAdminDb();
+      const docRef = db.collection('legal').doc(id);
+      const docSnap = await docRef.get();
+      
+      if (docSnap.exists) {
+        const data = docSnap.data();
+        return {
+          id,
+          title: data?.title || getTitleForDoc(id),
+          lastUpdated: data?.lastUpdated || new Date().toLocaleDateString(),
+          content: data?.content || '',
+        };
+      }
+    } catch {
+      // Fallback silently to default legal templates
     }
-  } catch (error) {
-    console.error(`Error fetching legal doc ${id} from Firestore:`, error);
   }
 
   // Authoritative Stripe/PayPal Compliant Fallback Templates

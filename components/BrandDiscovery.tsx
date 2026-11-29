@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState } from 'react';
-import Script from 'next/script';
 import {
   Mail,
   Send,
@@ -10,6 +9,7 @@ import {
   ArrowRight,
   ShieldCheck,
   Award,
+  Loader2,
 } from 'lucide-react';
 import {
   SectionBrandDiscoveryContent,
@@ -19,6 +19,11 @@ import {
 interface BrandDiscoveryProps {
   content?: SectionBrandDiscoveryContent;
 }
+
+const WAITLIST_PREVIEW_MESSAGE =
+  'Preview Mode — Thanks for testing the waitlist flow (external CRM intentionally disconnected).';
+const CONTACT_PREVIEW_MESSAGE =
+  'Concept Preview — Message simulated. Direct form routing is disabled in this demo.';
 
 // Custom SVG Icons for Instagram, TikTok and X (Twitter)
 function InstagramIcon({ className }: { className?: string }) {
@@ -67,7 +72,7 @@ export default function BrandDiscovery({
   const [newsletterStatus, setNewsletterStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [newsletterMsg, setNewsletterMsg] = useState('');
 
-  // State for Card 2 (VIP Pre-Launch Allocation Form)
+  // State for Card 2 (VIP Pre-Launch Allocation & Direct Form)
   const [allocationForm, setAllocationForm] = useState({
     name: '',
     email: '',
@@ -80,61 +85,26 @@ export default function BrandDiscovery({
   const [allocationStatus, setAllocationStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [allocationMsg, setAllocationMsg] = useState('');
 
-  // Helper for reCAPTCHA v3 execution
-  const executeRecaptcha = async (actionName: string): Promise<string | null> => {
-    try {
-      const siteKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY;
-      if (!siteKey || typeof window === 'undefined' || !(window as any).grecaptcha) {
-        return 'mock-client-token';
-      }
-      return await new Promise<string>((resolve) => {
-        (window as any).grecaptcha.ready(() => {
-          (window as any).grecaptcha.execute(siteKey, { action: actionName }).then((token: string) => {
-            resolve(token);
-          });
-        });
-      });
-    } catch {
-      return 'mock-client-token';
-    }
-  };
-
   // Submit Handler for Card 1 (Newsletter quick subscribe)
   const handleNewsletterSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newsletterEmail.trim()) return;
+    if (!newsletterEmail.trim()) {
+      setNewsletterStatus('error');
+      setNewsletterMsg('Please enter a valid email address.');
+      return;
+    }
 
     setNewsletterStatus('loading');
     setNewsletterMsg('');
 
-    try {
-      const token = await executeRecaptcha('newsletter_submit');
-      const res = await fetch('/api/leads', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          email: newsletterEmail.trim(),
-          source: 'formula-newsletter',
-          recaptchaToken: token || 'token',
-          interests: { freeSamples: false, launchDiscounts: true, productUpdates: true },
-        }),
-      });
+    await new Promise((resolve) => setTimeout(resolve, 400));
 
-      const resData = await res.json();
-      if (!res.ok) {
-        throw new Error(resData.error || 'Failed to subscribe');
-      }
-
-      setNewsletterStatus('success');
-      setNewsletterMsg('You are officially on the protocol dispatch list.');
-      setNewsletterEmail('');
-    } catch (err: any) {
-      setNewsletterStatus('error');
-      setNewsletterMsg(err.message || 'Subscription failed. Please retry.');
-    }
+    setNewsletterEmail('');
+    setNewsletterStatus('success');
+    setNewsletterMsg(WAITLIST_PREVIEW_MESSAGE);
   };
 
-  // Submit Handler for Card 2 (VIP Pre-launch allocation)
+  // Submit Handler for Card 2 (VIP Pre-launch allocation / Direct form)
   const handleAllocationSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!allocationForm.name.trim() || !allocationForm.email.trim() || !allocationForm.city.trim() || !allocationForm.country.trim()) {
@@ -146,52 +116,28 @@ export default function BrandDiscovery({
     setAllocationStatus('loading');
     setAllocationMsg('');
 
-    try {
-      const token = await executeRecaptcha('allocation_submit');
-      const res = await fetch('/api/leads', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: allocationForm.name.trim(),
-          email: allocationForm.email.trim(),
-          phone: allocationForm.phone.trim(),
-          location: {
-            city: allocationForm.city.trim(),
-            country: allocationForm.country.trim(),
-          },
-          interests: {
-            freeSamples: allocationForm.freeSamples,
-            launchDiscounts: allocationForm.launchDiscounts,
-            productUpdates: true,
-          },
-          source: 'formula-vip-allocation',
-          recaptchaToken: token || 'token',
-        }),
-      });
+    await new Promise((resolve) => setTimeout(resolve, 400));
 
-      const resData = await res.json();
-      if (!res.ok) {
-        throw new Error(resData.error || 'Failed to submit allocation application');
-      }
+    setAllocationForm({
+      name: '',
+      email: '',
+      phone: '',
+      city: '',
+      country: '',
+      freeSamples: true,
+      launchDiscounts: true,
+    });
+    setAllocationStatus('success');
+    setAllocationMsg(CONTACT_PREVIEW_MESSAGE);
+  };
 
-      setAllocationStatus('success');
-      setAllocationMsg('Allocation reserved! Check your inbox for confirmation.');
-    } catch (err: any) {
-      setAllocationStatus('error');
-      setAllocationMsg(err.message || 'Submission failed. Please try again.');
-    }
+  const handleSocialClick = () => {
+    setNewsletterStatus('success');
+    setNewsletterMsg(WAITLIST_PREVIEW_MESSAGE);
   };
 
   return (
     <div className="w-full flex flex-col items-start justify-start pt-2 lg:pt-4 text-left space-y-3 max-w-[56%] lg:max-w-[56%] xl:max-w-[60%] 2xl:max-w-[64%]">
-      {/* reCAPTCHA v3 Script */}
-      {process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY && (
-        <Script
-          src={`https://www.google.com/recaptcha/api.js?render=${process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY}`}
-          strategy="lazyOnload"
-        />
-      )}
-
       {/* Header Tag / Badge */}
       <div className="inline-flex items-center gap-2 px-3 py-1 border border-[#2A2A2A] text-xs font-mono uppercase tracking-widest text-[#00AEEF] bg-[#141414] rounded-none">
         <Award className="w-3.5 h-3.5" />
@@ -239,37 +185,46 @@ export default function BrandDiscovery({
             </p>
 
             {/* Newsletter Input Form */}
-            {newsletterStatus === 'success' ? (
-              <div className="p-3 border border-[#00AEEF] bg-[#00AEEF]/10 text-[#00AEEF] text-xs font-mono flex items-center space-x-2">
-                <CheckCircle2 className="w-4 h-4 shrink-0" />
-                <span>{newsletterMsg}</span>
+            <form onSubmit={handleNewsletterSubmit} className="space-y-2 pt-1">
+              <div className="flex">
+                <input
+                  type="email"
+                  required
+                  value={newsletterEmail}
+                  disabled={newsletterStatus === 'loading'}
+                  onChange={(e) => setNewsletterEmail(e.target.value)}
+                  placeholder="ENTER YOUR EMAIL *"
+                  className="w-full bg-[#141414] border border-[#2A2A2A] px-3 py-2 text-xs font-mono text-white placeholder:text-[#555] focus:outline-none focus:border-[#00AEEF] rounded-none transition-colors"
+                />
+                <button
+                  type="submit"
+                  disabled={newsletterStatus === 'loading'}
+                  className="px-3.5 bg-[#00AEEF] hover:bg-[#0093C7] text-black font-mono font-bold text-xs uppercase tracking-wider flex items-center justify-center shrink-0 transition-all cursor-pointer disabled:opacity-50"
+                  aria-label="Subscribe to newsletter"
+                >
+                  {newsletterStatus === 'loading' ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <Send className="w-3.5 h-3.5" />
+                  )}
+                </button>
               </div>
-            ) : (
-              <form onSubmit={handleNewsletterSubmit} className="space-y-2 pt-1">
-                <div className="flex">
-                  <input
-                    type="email"
-                    required
-                    value={newsletterEmail}
-                    onChange={(e) => setNewsletterEmail(e.target.value)}
-                    placeholder="ENTER YOUR EMAIL"
-                    className="w-full bg-[#141414] border border-[#2A2A2A] px-3 py-2 text-xs font-mono text-white placeholder:text-[#555] focus:outline-none focus:border-[#00AEEF] rounded-none transition-colors"
-                  />
-                  <button
-                    type="submit"
-                    disabled={newsletterStatus === 'loading'}
-                    className="px-3.5 bg-[#00AEEF] hover:bg-[#0093C7] text-black font-mono font-bold text-xs uppercase tracking-wider flex items-center justify-center shrink-0 transition-all cursor-pointer"
-                  >
-                    {newsletterStatus === 'loading' ? '...' : <Send className="w-3.5 h-3.5" />}
-                  </button>
+              {newsletterStatus === 'error' && (
+                <p className="text-[10px] font-mono text-[#FF3B30] flex items-center gap-1">
+                  <AlertCircle className="w-3 h-3 shrink-0" /> {newsletterMsg}
+                </p>
+              )}
+              {newsletterStatus === 'success' && newsletterMsg && (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className="p-2.5 border border-[#00AEEF] bg-[#00AEEF]/10 text-white text-[11px] font-mono flex items-start space-x-2"
+                >
+                  <CheckCircle2 className="w-3.5 h-3.5 text-[#00AEEF] shrink-0 mt-0.5" />
+                  <span>{newsletterMsg}</span>
                 </div>
-                {newsletterStatus === 'error' && (
-                  <p className="text-[10px] font-mono text-[#FF3B30] flex items-center gap-1">
-                    <AlertCircle className="w-3 h-3" /> {newsletterMsg}
-                  </p>
-                )}
-              </form>
-            )}
+              )}
+            </form>
           </div>
 
           {/* Social Channels Section */}
@@ -278,47 +233,44 @@ export default function BrandDiscovery({
               FOLLOW OUR FIGHT LABS
             </span>
             <div className="grid grid-cols-3 gap-2">
-              <a
-                href="https://instagram.com/cornerhydration"
-                target="_blank"
-                rel="noopener noreferrer"
+              <button
+                type="button"
+                onClick={handleSocialClick}
                 className="p-2 border border-[#2A2A2A] bg-[#141414] hover:border-[#00AEEF] hover:bg-[#1a1a1a] text-white flex flex-col items-center justify-center space-y-1 transition-all group cursor-pointer"
               >
                 <InstagramIcon className="w-4 h-4 text-[#8A8A8A] group-hover:text-[#00AEEF] transition-colors" />
                 <span className="text-[9px] font-mono text-[#8A8A8A] group-hover:text-white">INSTAGRAM</span>
-              </a>
+              </button>
 
-              <a
-                href="https://tiktok.com/@cornerhydration"
-                target="_blank"
-                rel="noopener noreferrer"
+              <button
+                type="button"
+                onClick={handleSocialClick}
                 className="p-2 border border-[#2A2A2A] bg-[#141414] hover:border-[#00AEEF] hover:bg-[#1a1a1a] text-white flex flex-col items-center justify-center space-y-1 transition-all group cursor-pointer"
               >
                 <TikTokIcon className="w-4 h-4 text-[#8A8A8A] group-hover:text-[#00AEEF] transition-colors" />
                 <span className="text-[9px] font-mono text-[#8A8A8A] group-hover:text-white">TIKTOK</span>
-              </a>
+              </button>
 
-              <a
-                href="https://x.com/cornerhydration"
-                target="_blank"
-                rel="noopener noreferrer"
+              <button
+                type="button"
+                onClick={handleSocialClick}
                 className="p-2 border border-[#2A2A2A] bg-[#141414] hover:border-[#00AEEF] hover:bg-[#1a1a1a] text-white flex flex-col items-center justify-center space-y-1 transition-all group cursor-pointer"
               >
                 <TwitterXIcon className="w-4 h-4 text-[#8A8A8A] group-hover:text-[#00AEEF] transition-colors" />
                 <span className="text-[9px] font-mono text-[#8A8A8A] group-hover:text-white">X / TWITTER</span>
-              </a>
+              </button>
             </div>
           </div>
         </div>
 
-        {/* CARD 2: VIP PRE-LAUNCH ALLOCATION (Blue Styling) */}
+        {/* CARD 2: VIP PRE-LAUNCH ALLOCATION & DIRECT INQUIRY */}
         <div className="p-4 sm:p-5 border border-[#2A2A2A] bg-[#111111]/95 backdrop-blur-md space-y-3 rounded-none hover:border-[#00AEEF] transition-all duration-300 shadow-xl flex flex-col justify-between">
           <div className="space-y-2">
             <div className="flex items-center justify-between pb-2 border-b border-[#2A2A2A]">
               <div className="flex items-center space-x-2">
                 <ShieldCheck className="w-4 h-4 text-[#00AEEF]" />
                 <span className="text-xs font-mono font-bold text-[#00AEEF] uppercase tracking-wider">
-                  02 // VIP ALLOCATION
+                  02 // VIP ALLOCATION &amp; CONTACT
                 </span>
               </div>
               <span className="text-[10px] font-mono text-[#00AEEF] font-bold">BATCH 001</span>
@@ -334,96 +286,114 @@ export default function BrandDiscovery({
             </p>
 
             {/* Allocation Form with Optional Phone */}
-            {allocationStatus === 'success' ? (
-              <div className="p-3 border border-[#00AEEF] bg-[#00AEEF]/10 text-[#00AEEF] text-xs font-mono space-y-1">
-                <p className="font-bold uppercase">✓ ALLOCATION CONFIRMED</p>
-                <p className="text-[11px] text-[#D6D6D6]">{allocationMsg}</p>
-              </div>
-            ) : (
-              <form onSubmit={handleAllocationSubmit} className="space-y-2 pt-1">
-                <div className="grid grid-cols-2 gap-2">
-                  <input
-                    type="text"
-                    required
-                    value={allocationForm.name}
-                    onChange={(e) => setAllocationForm({ ...allocationForm, name: e.target.value })}
-                    placeholder="FULL NAME *"
-                    className="bg-[#141414] border border-[#2A2A2A] px-2.5 py-1.5 text-xs font-mono text-white placeholder:text-[#555] focus:outline-none focus:border-[#00AEEF] rounded-none"
-                  />
-                  <input
-                    type="email"
-                    required
-                    value={allocationForm.email}
-                    onChange={(e) => setAllocationForm({ ...allocationForm, email: e.target.value })}
-                    placeholder="EMAIL *"
-                    className="bg-[#141414] border border-[#2A2A2A] px-2.5 py-1.5 text-xs font-mono text-white placeholder:text-[#555] focus:outline-none focus:border-[#00AEEF] rounded-none"
-                  />
-                </div>
-
-                <div className="grid grid-cols-3 gap-2">
-                  <input
-                    type="text"
-                    required
-                    value={allocationForm.city}
-                    onChange={(e) => setAllocationForm({ ...allocationForm, city: e.target.value })}
-                    placeholder="CITY *"
-                    className="bg-[#141414] border border-[#2A2A2A] px-2.5 py-1.5 text-xs font-mono text-white placeholder:text-[#555] focus:outline-none focus:border-[#00AEEF] rounded-none"
-                  />
-                  <input
-                    type="text"
-                    required
-                    value={allocationForm.country}
-                    onChange={(e) => setAllocationForm({ ...allocationForm, country: e.target.value })}
-                    placeholder="COUNTRY *"
-                    className="bg-[#141414] border border-[#2A2A2A] px-2.5 py-1.5 text-xs font-mono text-white placeholder:text-[#555] focus:outline-none focus:border-[#00AEEF] rounded-none"
-                  />
-                  <input
-                    type="tel"
-                    value={allocationForm.phone}
-                    onChange={(e) => setAllocationForm({ ...allocationForm, phone: e.target.value })}
-                    placeholder="PHONE (OPTIONAL)"
-                    className="bg-[#141414] border border-[#2A2A2A] px-2.5 py-1.5 text-xs font-mono text-white placeholder:text-[#555] focus:outline-none focus:border-[#00AEEF] rounded-none"
-                  />
-                </div>
-
-                {/* Checkboxes */}
-                <div className="flex items-center justify-between text-[10px] font-mono text-[#D6D6D6] pt-0.5">
-                  <label className="flex items-center gap-1.5 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={allocationForm.freeSamples}
-                      onChange={(e) => setAllocationForm({ ...allocationForm, freeSamples: e.target.checked })}
-                      className="accent-[#00AEEF] w-3 h-3"
-                    />
-                    <span>Free Samples</span>
-                  </label>
-                  <label className="flex items-center gap-1.5 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={allocationForm.launchDiscounts}
-                      onChange={(e) => setAllocationForm({ ...allocationForm, launchDiscounts: e.target.checked })}
-                      className="accent-[#00AEEF] w-3 h-3"
-                    />
-                    <span>Launch Discounts</span>
-                  </label>
-                </div>
-
-                {allocationStatus === 'error' && (
-                  <p className="text-[10px] font-mono text-[#FF3B30] flex items-center gap-1">
-                    <AlertCircle className="w-3 h-3" /> {allocationMsg}
-                  </p>
-                )}
-
-                <button
-                  type="submit"
+            <form onSubmit={handleAllocationSubmit} className="space-y-2 pt-1">
+              <div className="grid grid-cols-2 gap-2">
+                <input
+                  type="text"
+                  required
+                  value={allocationForm.name}
                   disabled={allocationStatus === 'loading'}
-                  className="w-full py-2 bg-[#00AEEF] hover:bg-[#0093C7] text-black font-mono font-bold text-xs uppercase tracking-wider flex items-center justify-center space-x-1.5 transition-all shadow-[0_0_12px_rgba(0,174,239,0.3)] cursor-pointer"
+                  onChange={(e) => setAllocationForm({ ...allocationForm, name: e.target.value })}
+                  placeholder="FULL NAME *"
+                  className="bg-[#141414] border border-[#2A2A2A] px-2.5 py-1.5 text-xs font-mono text-white placeholder:text-[#555] focus:outline-none focus:border-[#00AEEF] rounded-none"
+                />
+                <input
+                  type="email"
+                  required
+                  value={allocationForm.email}
+                  disabled={allocationStatus === 'loading'}
+                  onChange={(e) => setAllocationForm({ ...allocationForm, email: e.target.value })}
+                  placeholder="EMAIL *"
+                  className="bg-[#141414] border border-[#2A2A2A] px-2.5 py-1.5 text-xs font-mono text-white placeholder:text-[#555] focus:outline-none focus:border-[#00AEEF] rounded-none"
+                />
+              </div>
+
+              <div className="grid grid-cols-3 gap-2">
+                <input
+                  type="text"
+                  required
+                  value={allocationForm.city}
+                  disabled={allocationStatus === 'loading'}
+                  onChange={(e) => setAllocationForm({ ...allocationForm, city: e.target.value })}
+                  placeholder="CITY *"
+                  className="bg-[#141414] border border-[#2A2A2A] px-2.5 py-1.5 text-xs font-mono text-white placeholder:text-[#555] focus:outline-none focus:border-[#00AEEF] rounded-none"
+                />
+                <input
+                  type="text"
+                  required
+                  value={allocationForm.country}
+                  disabled={allocationStatus === 'loading'}
+                  onChange={(e) => setAllocationForm({ ...allocationForm, country: e.target.value })}
+                  placeholder="COUNTRY *"
+                  className="bg-[#141414] border border-[#2A2A2A] px-2.5 py-1.5 text-xs font-mono text-white placeholder:text-[#555] focus:outline-none focus:border-[#00AEEF] rounded-none"
+                />
+                <input
+                  type="tel"
+                  value={allocationForm.phone}
+                  disabled={allocationStatus === 'loading'}
+                  onChange={(e) => setAllocationForm({ ...allocationForm, phone: e.target.value })}
+                  placeholder="PHONE (OPTIONAL)"
+                  className="bg-[#141414] border border-[#2A2A2A] px-2.5 py-1.5 text-xs font-mono text-white placeholder:text-[#555] focus:outline-none focus:border-[#00AEEF] rounded-none"
+                />
+              </div>
+
+              {/* Checkboxes */}
+              <div className="flex items-center justify-between text-[10px] font-mono text-[#D6D6D6] pt-0.5">
+                <label className="flex items-center gap-1.5 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={allocationForm.freeSamples}
+                    onChange={(e) => setAllocationForm({ ...allocationForm, freeSamples: e.target.checked })}
+                    className="accent-[#00AEEF] w-3 h-3"
+                  />
+                  <span>Free Samples</span>
+                </label>
+                <label className="flex items-center gap-1.5 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={allocationForm.launchDiscounts}
+                    onChange={(e) => setAllocationForm({ ...allocationForm, launchDiscounts: e.target.checked })}
+                    className="accent-[#00AEEF] w-3 h-3"
+                  />
+                  <span>Launch Discounts</span>
+                </label>
+              </div>
+
+              {allocationStatus === 'error' && (
+                <p className="text-[10px] font-mono text-[#FF3B30] flex items-center gap-1">
+                  <AlertCircle className="w-3 h-3 shrink-0" /> {allocationMsg}
+                </p>
+              )}
+
+              {allocationStatus === 'success' && allocationMsg && (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className="p-2.5 border border-[#00AEEF] bg-[#00AEEF]/10 text-white text-[11px] font-mono flex items-start space-x-2"
                 >
-                  <span>{allocationStatus === 'loading' ? 'PROCESSING ALLOCATION...' : 'RESERVE ALLOCATION'}</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </button>
-              </form>
-            )}
+                  <CheckCircle2 className="w-3.5 h-3.5 text-[#00AEEF] shrink-0 mt-0.5" />
+                  <span>{allocationMsg}</span>
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={allocationStatus === 'loading'}
+                className="w-full py-2 bg-[#00AEEF] hover:bg-[#0093C7] text-black font-mono font-bold text-xs uppercase tracking-wider flex items-center justify-center space-x-1.5 transition-all shadow-[0_0_12px_rgba(0,174,239,0.3)] cursor-pointer disabled:opacity-50"
+              >
+                {allocationStatus === 'loading' ? (
+                  <>
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    <span>PROCESSING ALLOCATION...</span>
+                  </>
+                ) : (
+                  <>
+                    <span>RESERVE ALLOCATION</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </>
+                )}
+              </button>
+            </form>
           </div>
 
           <div className="pt-2 border-t border-[#2A2A2A]/60 flex items-center justify-between text-[10px] font-mono text-[#8A8A8A]">
@@ -436,3 +406,4 @@ export default function BrandDiscovery({
     </div>
   );
 }
+

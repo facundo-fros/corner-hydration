@@ -4,13 +4,22 @@ import { SectionHeroContent, DEFAULT_LANDING_CONTENT } from '@/lib/content/defau
 interface HeroProps {
   activeFlavor?: 'watermelon' | 'blue-raspberry';
   content?: SectionHeroContent;
+  onPrimaryCtaClick?: () => void;
 }
 
 export default function Hero({
   activeFlavor = 'blue-raspberry',
   content = DEFAULT_LANDING_CONTENT.hero,
+  onPrimaryCtaClick,
 }: HeroProps) {
   const data = content || DEFAULT_LANDING_CONTENT.hero;
+
+  const handlePrimaryClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (onPrimaryCtaClick) {
+      e.preventDefault();
+      onPrimaryCtaClick();
+    }
+  };
 
   return (
     <div className="w-full max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center z-10 py-2">
@@ -37,7 +46,8 @@ export default function Hero({
         <div className="flex flex-wrap items-center gap-4 pt-2">
           <a
             href={data.ctaPrimaryHref || '#early-access'}
-            className="px-6 py-3.5 bg-[#00AEEF] text-black font-sans font-black text-xs sm:text-sm uppercase tracking-widest rounded-none hover:bg-[#0093C7] transition-all duration-200 shadow-[0_0_20px_rgba(0,174,239,0.3)]"
+            onClick={handlePrimaryClick}
+            className="px-6 py-3.5 bg-[#00AEEF] text-black font-sans font-black text-xs sm:text-sm uppercase tracking-widest rounded-none hover:bg-[#0093C7] transition-all duration-200 shadow-[0_0_20px_rgba(0,174,239,0.3)] cursor-pointer"
           >
             {data.ctaPrimaryText || 'GET EARLY ACCESS'}
           </a>

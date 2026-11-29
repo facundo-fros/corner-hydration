@@ -198,33 +198,22 @@ export default function MobileFormulaCarousel({
   // Mobile Handlers for Discovery Forms
   const handleNewsletterSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newsletterEmail.trim()) return;
+    if (!newsletterEmail.trim()) {
+      setNewsletterStatus('error');
+      setNewsletterMsg('Please enter a valid email address.');
+      return;
+    }
 
     setNewsletterStatus('loading');
     setNewsletterMsg('');
 
-    try {
-      const res = await fetch('/api/leads', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          email: newsletterEmail.trim(),
-          source: 'formula-newsletter',
-          recaptchaToken: 'mobile-client-token',
-          interests: { freeSamples: false, launchDiscounts: true, productUpdates: true },
-        }),
-      });
+    await new Promise((resolve) => setTimeout(resolve, 400));
 
-      const resData = await res.json();
-      if (!res.ok) throw new Error(resData.error || 'Failed to subscribe');
-
-      setNewsletterStatus('success');
-      setNewsletterMsg('Subscribed to protocol dispatch.');
-      setNewsletterEmail('');
-    } catch (err: any) {
-      setNewsletterStatus('error');
-      setNewsletterMsg(err.message || 'Subscription failed.');
-    }
+    setNewsletterEmail('');
+    setNewsletterStatus('success');
+    setNewsletterMsg(
+      'Preview Mode — Thanks for testing the waitlist flow (external CRM intentionally disconnected).'
+    );
   };
 
   const handleAllocationSubmit = async (e: React.FormEvent) => {
@@ -238,30 +227,21 @@ export default function MobileFormulaCarousel({
     setAllocationStatus('loading');
     setAllocationMsg('');
 
-    try {
-      const res = await fetch('/api/leads', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: allocationForm.name.trim(),
-          email: allocationForm.email.trim(),
-          phone: allocationForm.phone.trim(),
-          location: { city: allocationForm.city.trim(), country: allocationForm.country.trim() },
-          interests: { freeSamples: allocationForm.freeSamples, launchDiscounts: allocationForm.launchDiscounts, productUpdates: true },
-          source: 'formula-vip-allocation',
-          recaptchaToken: 'mobile-client-token',
-        }),
-      });
+    await new Promise((resolve) => setTimeout(resolve, 400));
 
-      const resData = await res.json();
-      if (!res.ok) throw new Error(resData.error || 'Submission failed');
-
-      setAllocationStatus('success');
-      setAllocationMsg('Allocation reserved! Check inbox.');
-    } catch (err: any) {
-      setAllocationStatus('error');
-      setAllocationMsg(err.message || 'Submission failed.');
-    }
+    setAllocationForm({
+      name: '',
+      email: '',
+      phone: '',
+      city: '',
+      country: '',
+      freeSamples: true,
+      launchDiscounts: true,
+    });
+    setAllocationStatus('success');
+    setAllocationMsg(
+      'Concept Preview — Message simulated. Direct form routing is disabled in this demo.'
+    );
   };
 
   return (
@@ -705,64 +685,80 @@ export default function MobileFormulaCarousel({
                       {discoveryContent.newsletterCard?.description}
                     </p>
 
-                    {newsletterStatus === 'success' ? (
-                      <div className="p-2 border border-[#00AEEF] bg-[#00AEEF]/10 text-[#00AEEF] text-xs font-mono">
-                        ✓ {newsletterMsg}
+                    <form onSubmit={handleNewsletterSubmit} className="space-y-1.5">
+                      <div className="flex">
+                        <input
+                          type="email"
+                          required
+                          value={newsletterEmail}
+                          disabled={newsletterStatus === 'loading'}
+                          onChange={(e) => setNewsletterEmail(e.target.value)}
+                          placeholder="ENTER YOUR EMAIL *"
+                          className="w-full bg-[#141414] border border-[#2A2A2A] px-2.5 py-1.5 text-xs font-mono text-white placeholder:text-[#555] focus:outline-none focus:border-[#00AEEF] rounded-none"
+                        />
+                        <button
+                          type="submit"
+                          disabled={newsletterStatus === 'loading'}
+                          className="px-3 bg-[#00AEEF] hover:bg-[#0093C7] text-black font-mono font-bold text-xs uppercase flex items-center justify-center disabled:opacity-50"
+                        >
+                          {newsletterStatus === 'loading' ? '...' : <Send className="w-3.5 h-3.5" />}
+                        </button>
                       </div>
-                    ) : (
-                      <form onSubmit={handleNewsletterSubmit} className="space-y-1.5">
-                        <div className="flex">
-                          <input
-                            type="email"
-                            required
-                            value={newsletterEmail}
-                            onChange={(e) => setNewsletterEmail(e.target.value)}
-                            placeholder="ENTER YOUR EMAIL"
-                            className="w-full bg-[#141414] border border-[#2A2A2A] px-2.5 py-1.5 text-xs font-mono text-white placeholder:text-[#555] focus:outline-none focus:border-[#00AEEF] rounded-none"
-                          />
-                          <button
-                            type="submit"
-                            disabled={newsletterStatus === 'loading'}
-                            className="px-3 bg-[#00AEEF] hover:bg-[#0093C7] text-black font-mono font-bold text-xs uppercase"
-                          >
-                            <Send className="w-3.5 h-3.5" />
-                          </button>
+                      {newsletterStatus === 'error' && (
+                        <p className="text-[10px] font-mono text-[#FF3B30]">{newsletterMsg}</p>
+                      )}
+                      {newsletterStatus === 'success' && newsletterMsg && (
+                        <div
+                          role="status"
+                          aria-live="polite"
+                          className="p-2 border border-[#00AEEF] bg-[#00AEEF]/10 text-white text-[11px] font-mono"
+                        >
+                          {newsletterMsg}
                         </div>
-                        {newsletterStatus === 'error' && (
-                          <p className="text-[10px] font-mono text-[#FF3B30]">{newsletterMsg}</p>
-                        )}
-                      </form>
-                    )}
+                      )}
+                    </form>
 
                     {/* Socials */}
                     <div className="grid grid-cols-3 gap-1.5 pt-1">
-                      <a
-                        href="https://instagram.com/cornerhydration"
-                        target="_blank"
-                        rel="noopener noreferrer"
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setNewsletterStatus('success');
+                          setNewsletterMsg(
+                            'Preview Mode — Thanks for testing the waitlist flow (external CRM intentionally disconnected).'
+                          );
+                        }}
                         className="p-1.5 border border-[#2A2A2A] bg-[#141414] flex flex-col items-center justify-center text-[#8A8A8A]"
                       >
                         <InstagramIcon className="w-3.5 h-3.5 text-[#00AEEF]" />
                         <span className="text-[8px] font-mono">INSTA</span>
-                      </a>
-                      <a
-                        href="https://tiktok.com/@cornerhydration"
-                        target="_blank"
-                        rel="noopener noreferrer"
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setNewsletterStatus('success');
+                          setNewsletterMsg(
+                            'Preview Mode — Thanks for testing the waitlist flow (external CRM intentionally disconnected).'
+                          );
+                        }}
                         className="p-1.5 border border-[#2A2A2A] bg-[#141414] flex flex-col items-center justify-center text-[#8A8A8A]"
                       >
                         <TikTokIcon className="w-3.5 h-3.5 text-[#00AEEF]" />
                         <span className="text-[8px] font-mono">TIKTOK</span>
-                      </a>
-                      <a
-                        href="https://x.com/cornerhydration"
-                        target="_blank"
-                        rel="noopener noreferrer"
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setNewsletterStatus('success');
+                          setNewsletterMsg(
+                            'Preview Mode — Thanks for testing the waitlist flow (external CRM intentionally disconnected).'
+                          );
+                        }}
                         className="p-1.5 border border-[#2A2A2A] bg-[#141414] flex flex-col items-center justify-center text-[#8A8A8A]"
                       >
                         <TwitterXIcon className="w-3.5 h-3.5 text-[#00AEEF]" />
                         <span className="text-[8px] font-mono">X / TWITTER</span>
-                      </a>
+                      </button>
                     </div>
                   </div>
                 )}
@@ -770,88 +766,96 @@ export default function MobileFormulaCarousel({
                 {/* Sub-Card 2: VIP Allocation Form */}
                 {activeDiscoveryTab === 'allocation' && (
                   <div className="p-3 border border-[#2A2A2A] hover:border-[#00AEEF] bg-[#0B0B0B]/95 space-y-2 rounded-none text-left">
-                    {allocationStatus === 'success' ? (
-                      <div className="p-2.5 border border-[#00AEEF] bg-[#00AEEF]/10 text-[#00AEEF] text-xs font-mono">
-                        ✓ {allocationMsg}
-                      </div>
-                    ) : (
-                      <form onSubmit={handleAllocationSubmit} className="space-y-1.5">
-                        <div className="grid grid-cols-2 gap-1.5">
-                          <input
-                            type="text"
-                            required
-                            value={allocationForm.name}
-                            onChange={(e) => setAllocationForm({ ...allocationForm, name: e.target.value })}
-                            placeholder="NAME *"
-                            className="bg-[#141414] border border-[#2A2A2A] px-2 py-1 text-xs font-mono text-white placeholder:text-[#555] focus:outline-none focus:border-[#00AEEF]"
-                          />
-                          <input
-                            type="email"
-                            required
-                            value={allocationForm.email}
-                            onChange={(e) => setAllocationForm({ ...allocationForm, email: e.target.value })}
-                            placeholder="EMAIL *"
-                            className="bg-[#141414] border border-[#2A2A2A] px-2 py-1 text-xs font-mono text-white placeholder:text-[#555] focus:outline-none focus:border-[#00AEEF]"
-                          />
-                        </div>
-                        <div className="grid grid-cols-3 gap-1.5">
-                          <input
-                            type="text"
-                            required
-                            value={allocationForm.city}
-                            onChange={(e) => setAllocationForm({ ...allocationForm, city: e.target.value })}
-                            placeholder="CITY *"
-                            className="bg-[#141414] border border-[#2A2A2A] px-2 py-1 text-xs font-mono text-white placeholder:text-[#555] focus:outline-none focus:border-[#00AEEF]"
-                          />
-                          <input
-                            type="text"
-                            required
-                            value={allocationForm.country}
-                            onChange={(e) => setAllocationForm({ ...allocationForm, country: e.target.value })}
-                            placeholder="COUNTRY *"
-                            className="bg-[#141414] border border-[#2A2A2A] px-2 py-1 text-xs font-mono text-white placeholder:text-[#555] focus:outline-none focus:border-[#00AEEF]"
-                          />
-                          <input
-                            type="tel"
-                            value={allocationForm.phone}
-                            onChange={(e) => setAllocationForm({ ...allocationForm, phone: e.target.value })}
-                            placeholder="PHONE"
-                            className="bg-[#141414] border border-[#2A2A2A] px-2 py-1 text-xs font-mono text-white placeholder:text-[#555] focus:outline-none focus:border-[#00AEEF]"
-                          />
-                        </div>
-                        <div className="flex items-center justify-between text-[9px] font-mono text-[#D6D6D6]">
-                          <label className="flex items-center gap-1 cursor-pointer">
-                            <input
-                              type="checkbox"
-                              checked={allocationForm.freeSamples}
-                              onChange={(e) => setAllocationForm({ ...allocationForm, freeSamples: e.target.checked })}
-                              className="accent-[#00AEEF] w-3 h-3"
-                            />
-                            <span>Samples</span>
-                          </label>
-                          <label className="flex items-center gap-1 cursor-pointer">
-                            <input
-                              type="checkbox"
-                              checked={allocationForm.launchDiscounts}
-                              onChange={(e) => setAllocationForm({ ...allocationForm, launchDiscounts: e.target.checked })}
-                              className="accent-[#00AEEF] w-3 h-3"
-                            />
-                            <span>Discounts</span>
-                          </label>
-                        </div>
-                        {allocationStatus === 'error' && (
-                          <p className="text-[10px] font-mono text-[#FF3B30]">{allocationMsg}</p>
-                        )}
-                        <button
-                          type="submit"
+                    <form onSubmit={handleAllocationSubmit} className="space-y-1.5">
+                      <div className="grid grid-cols-2 gap-1.5">
+                        <input
+                          type="text"
+                          required
+                          value={allocationForm.name}
                           disabled={allocationStatus === 'loading'}
-                          className="w-full py-2 bg-[#00AEEF] hover:bg-[#0093C7] text-black font-mono font-bold text-xs uppercase tracking-wider flex items-center justify-center space-x-1 shadow-[0_0_12px_rgba(0,174,239,0.3)]"
+                          onChange={(e) => setAllocationForm({ ...allocationForm, name: e.target.value })}
+                          placeholder="NAME *"
+                          className="bg-[#141414] border border-[#2A2A2A] px-2 py-1 text-xs font-mono text-white placeholder:text-[#555] focus:outline-none focus:border-[#00AEEF]"
+                        />
+                        <input
+                          type="email"
+                          required
+                          value={allocationForm.email}
+                          disabled={allocationStatus === 'loading'}
+                          onChange={(e) => setAllocationForm({ ...allocationForm, email: e.target.value })}
+                          placeholder="EMAIL *"
+                          className="bg-[#141414] border border-[#2A2A2A] px-2 py-1 text-xs font-mono text-white placeholder:text-[#555] focus:outline-none focus:border-[#00AEEF]"
+                        />
+                      </div>
+                      <div className="grid grid-cols-3 gap-1.5">
+                        <input
+                          type="text"
+                          required
+                          value={allocationForm.city}
+                          disabled={allocationStatus === 'loading'}
+                          onChange={(e) => setAllocationForm({ ...allocationForm, city: e.target.value })}
+                          placeholder="CITY *"
+                          className="bg-[#141414] border border-[#2A2A2A] px-2 py-1 text-xs font-mono text-white placeholder:text-[#555] focus:outline-none focus:border-[#00AEEF]"
+                        />
+                        <input
+                          type="text"
+                          required
+                          value={allocationForm.country}
+                          disabled={allocationStatus === 'loading'}
+                          onChange={(e) => setAllocationForm({ ...allocationForm, country: e.target.value })}
+                          placeholder="COUNTRY *"
+                          className="bg-[#141414] border border-[#2A2A2A] px-2 py-1 text-xs font-mono text-white placeholder:text-[#555] focus:outline-none focus:border-[#00AEEF]"
+                        />
+                        <input
+                          type="tel"
+                          value={allocationForm.phone}
+                          disabled={allocationStatus === 'loading'}
+                          onChange={(e) => setAllocationForm({ ...allocationForm, phone: e.target.value })}
+                          placeholder="PHONE"
+                          className="bg-[#141414] border border-[#2A2A2A] px-2 py-1 text-xs font-mono text-white placeholder:text-[#555] focus:outline-none focus:border-[#00AEEF]"
+                        />
+                      </div>
+                      <div className="flex items-center justify-between text-[9px] font-mono text-[#D6D6D6]">
+                        <label className="flex items-center gap-1 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={allocationForm.freeSamples}
+                            onChange={(e) => setAllocationForm({ ...allocationForm, freeSamples: e.target.checked })}
+                            className="accent-[#00AEEF] w-3 h-3"
+                          />
+                          <span>Samples</span>
+                        </label>
+                        <label className="flex items-center gap-1 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={allocationForm.launchDiscounts}
+                            onChange={(e) => setAllocationForm({ ...allocationForm, launchDiscounts: e.target.checked })}
+                            className="accent-[#00AEEF] w-3 h-3"
+                          />
+                          <span>Discounts</span>
+                        </label>
+                      </div>
+                      {allocationStatus === 'error' && (
+                        <p className="text-[10px] font-mono text-[#FF3B30]">{allocationMsg}</p>
+                      )}
+                      {allocationStatus === 'success' && allocationMsg && (
+                        <div
+                          role="status"
+                          aria-live="polite"
+                          className="p-2 border border-[#00AEEF] bg-[#00AEEF]/10 text-white text-[11px] font-mono"
                         >
-                          <span>{allocationStatus === 'loading' ? 'SUBMITTING...' : 'RESERVE ALLOCATION'}</span>
-                          <ArrowRight className="w-3.5 h-3.5" />
-                        </button>
-                      </form>
-                    )}
+                          {allocationMsg}
+                        </div>
+                      )}
+                      <button
+                        type="submit"
+                        disabled={allocationStatus === 'loading'}
+                        className="w-full py-2 bg-[#00AEEF] hover:bg-[#0093C7] text-black font-mono font-bold text-xs uppercase tracking-wider flex items-center justify-center space-x-1 shadow-[0_0_12px_rgba(0,174,239,0.3)] disabled:opacity-50"
+                      >
+                        <span>{allocationStatus === 'loading' ? 'SUBMITTING...' : 'RESERVE ALLOCATION'}</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </button>
+                    </form>
                   </div>
                 )}
               </div>

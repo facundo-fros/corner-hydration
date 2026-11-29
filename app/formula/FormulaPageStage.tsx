@@ -284,7 +284,7 @@ export default function FormulaPageStage({
       >
         {/* 1. PERMANENT FIXED HEADER */}
         <header className="w-full flex items-center justify-between z-30 pb-4 border-b border-[#2A2A2A]">
-          <div className="flex items-center gap-3 cursor-pointer" onClick={scrollToSection1}>
+          <a href="/" className="flex items-center gap-3 cursor-pointer">
             <Image
               src="/logo-corner-transparent.png"
               alt="CORNER™ Hydration Logo"
@@ -293,10 +293,16 @@ export default function FormulaPageStage({
               className="h-20 lg:h-24 xl:h-28 w-auto object-contain rounded-none drop-shadow-[0_0_15px_rgba(255,255,255,0.15)]"
               priority
             />
-          </div>
+          </a>
 
           {/* Action Links & Cart Trigger */}
           <div className="flex items-center gap-4">
+            <a
+              href="/"
+              className="px-4 py-2 bg-[#141414] hover:bg-[#222222] border border-[#2A2A2A] hover:border-[#00AEEF] text-[#D6D6D6] hover:text-[#00AEEF] text-xs font-mono font-extrabold uppercase tracking-widest rounded-none transition-all cursor-pointer"
+            >
+              HOME
+            </a>
             <button
               onClick={scrollToSection1}
               className="px-4 py-2 bg-[#141414] hover:bg-[#222222] border border-[#2A2A2A] hover:border-[#00AEEF] text-[#D6D6D6] hover:text-[#00AEEF] text-xs font-mono font-extrabold uppercase tracking-widest rounded-none transition-all cursor-pointer"

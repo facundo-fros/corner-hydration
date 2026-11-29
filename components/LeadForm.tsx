@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState } from 'react';
-import Script from 'next/script';
 import { CheckCircle, AlertCircle } from 'lucide-react';
 
 export default function LeadForm() {
@@ -15,7 +14,6 @@ export default function LeadForm() {
     launchDiscounts: true,
     productUpdates: true,
   });
-
 
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
@@ -57,99 +55,29 @@ export default function LeadForm() {
       return;
     }
 
-    try {
-      // 1. Verify reCAPTCHA library is loaded
-      if (typeof window === 'undefined' || !(window as any).grecaptcha) {
-        throw new Error('reCAPTCHA security check is still loading. Please wait a moment and try again.');
-      }
+    await new Promise((resolve) => setTimeout(resolve, 400));
 
-      // 2. Generate reCAPTCHA v3 token
-      const recaptchaToken = await new Promise<string>((resolve, reject) => {
-        (window as any).grecaptcha.ready(() => {
-          (window as any).grecaptcha
-            .execute(process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY, { action: 'submit_lead' })
-            .then((token: string) => resolve(token))
-            .catch((err: any) => reject(err));
-        });
-      });
-
-      if (!recaptchaToken) {
-        throw new Error('Failed to generate security token. Please try again.');
-      }
-
-      // 3. Submit lead details along with the token to backend
-      const response = await fetch('/api/leads', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          name: formData.name,
-          email: formData.email,
-          phone: formData.phone || undefined,
-          location: {
-            city: formData.city,
-            country: formData.country,
-          },
-          interests: {
-            freeSamples: formData.freeSamples,
-            launchDiscounts: formData.launchDiscounts,
-            productUpdates: formData.productUpdates,
-          },
-          source: 'landing-page',
-          recaptchaToken, // Sent securely to the server
-        }),
-      });
-
-      const contentType = response.headers.get('content-type') || '';
-      const data = contentType.includes('application/json')
-        ? await response.json()
-        : { error: `Server error (${response.status}). Please try again later.` };
-
-      if (response.ok) {
-        setMessage({
-          type: 'success',
-          text: data.message ? `${data.message} (Please check your spam/junk folder if you don't receive the confirmation email within a few minutes!)` : 'You have successfully signed up! Please check your email inbox and spam/junk folder for confirmation.',
-        });
-        setFormData({
-          name: '',
-          email: '',
-          phone: '',
-          city: '',
-          country: '',
-          freeSamples: true,
-          launchDiscounts: true,
-          productUpdates: true,
-        });
-      } else {
-        setMessage({
-          type: 'error',
-          text: data.error || 'Failed to submit form. Please check details and try again.',
-        });
-      }
-    } catch (error: any) {
-      console.error('Lead Submission Form Error:', error);
-      setMessage({
-        type: 'error',
-        text: error.message || 'Connection failed. Please check your internet connection and try again.',
-      });
-    } finally {
-      setLoading(false);
-    }
+    setFormData({
+      name: '',
+      email: '',
+      phone: '',
+      city: '',
+      country: '',
+      freeSamples: true,
+      launchDiscounts: true,
+      productUpdates: true,
+    });
+    setMessage({
+      type: 'success',
+      text: 'Concept Preview — Message simulated. Direct form routing is disabled in this demo.',
+    });
+    setLoading(false);
   };
 
   return (
     <div id="lead-form-wrapper">
-      {/* Load Google reCAPTCHA v3 script dynamically */}
-      {process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY && (
-        <Script
-          src={`https://www.google.com/recaptcha/api.js?render=${process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY}`}
-          strategy="afterInteractive"
-        />
-      )}
-
       {message && (
-        <div 
+        <div
           className={`form-message ${
             message.type === 'success' ? 'form-message-success' : 'form-message-error'
           }`}
