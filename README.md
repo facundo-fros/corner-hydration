@@ -1,135 +1,60 @@
-# Corner Hydration Pre-Launch MVP
+# CORNER™ — Interactive 3D Product Experience & Spatial WebGL UX
 
-This is a production-grade, highly polished pre-launch landing page built with **Next.js (App Router)** and **TypeScript** for **Corner Hydration**, a new hydration and energy drink brand.
+**Live Interactive Prototype:** https://corner-hydration.vercel.app/
 
-It is structured from the ground up as **Phase 1** of a larger future ecommerce storefront, separating database layers and routing logic cleanly to allow adding product listings, cart state, and Stripe Checkout redirection in **Phase 2**.
+A 0-to-1 interactive e-commerce and brand showcase engineered for **CORNER™**, a clinical hydration system built for combat athletes around the tagline **"Built Between Rounds."**
 
----
-
-## Technical Stack & Architecture
-
-- **Framework**: Next.js (App Router)
-- **Styling**: Vanilla CSS (Premium dark theme, custom responsive grid, glassmorphism elements, and micro-interactions)
-- **Database**: Firestore (Access secured server-side via Firebase Admin SDK)
-- **Payment Gateway**: Stripe (Dependencies installed, checkout session & webhook signature verification scaffolded)
-- **Icons**: Lucide React (Utility icons)
-
-### Directory Structure
-
-```
-app/
-  api/
-    leads/             # Lead capture POST endpoint (validates and writes to Firestore)
-    stripe/
-      checkout/        # Placeholder server route for Stripe Checkout session creation
-      webhook/         # Placeholder route verifying Stripe event signatures
-  globals.css          # Design system variables, responsive utilities, and animations
-  layout.tsx           # Global layouts and SEO metadata
-  page.tsx             # Home landing page composition
-components/            # UI components (Navbar, Hero, BrandTeaser, Benefits, LeadForm, Footer)
-lib/
-  firebase/            # Firebase Admin SDK server initialization
-  firestore/           # Firestore data service layers (leads.ts, products.ts, orders.ts)
-  stripe/              # Stripe client helper
-types/                 # Unified TypeScript definitions (Lead, Product, Order, Customer)
-firestore.rules        # Firestore security rules recommendations
-.env.example           # Example local environment variable configurations
-```
+Designed as a **Pinned Spatial Stage**, the interface translates the structure of a four-round fight (`RD 1` – `RD 4`) into a synchronized 3D WebGL and DOM narrative where vertical scrolling acts as a 1:1 timeline controller.
 
 ---
 
-## Getting Started
+## Visual Identity & HUD Architecture
 
-### 1. Setup Environment Variables
+- **Design System:** Performance Black (`#0B0B0B`) canvas, Pure White (`#FFFFFF`) typography, Steel Grey (`#2A2A2A`) structural hairlines, and Corner Blue (`#00AEEF`) primary accents with sharp `0px` border-radius geometry.
+- **Typography:** Bold uppercase `Montserrat` display headings paired with `Inter` technical copy.
+- **Fighter HUD Framing:** Viewport framed by L-shaped corner brackets and a persistent **Active Round Tracker** (`RD 1` through `RD 4`) anchored at `z-50`.
 
-Copy `.env.example` to `.env.local` in the project root:
+---
+
+## Core Technical Architecture
+
+### 1. Scroll-to-Timeline Conversion (`GSAP ScrollTrigger` + `Lenis`)
+- Locks a `100vh` (`h-screen overflow-hidden`) stage via `ScrollTrigger` (`pin: true`, `scrub: 1`, `end: "+=400%"`), mapping four screen-heights of virtual scroll distance into a normalized `0%–100%` animation timeline.
+- Uses **Lenis** smooth-scroll normalization to eliminate trackpad and browser wheel jitter for 1:1 gesture-to-frame responsiveness.
+
+### 2. Z-Axis Layering & Pointer Isolation
+- **WebGL Stage (`z-0`):** A single viewport-fixed `<ThreeProductCanvas />` (`fixed inset-0 pointer-events-none`) renders the 3D product canister continuously behind the interface.
+- **Stacked Content Rounds (`z-10`):** All four narrative sections (`#sec-hero`, `#sec-science`, `#sec-flavors`, `#sec-checkout`) occupy the same screen coordinates (`absolute inset-0`), dynamically toggling `pointer-events-auto` only on the active round so hidden layers never intercept clicks.
+
+### 3. Synchronized DOM & 3D Choreography (`GSAP` ↔ `React Three Fiber`)
+- **RD 1 — Hero (`0%–25%`):** Canister floats right (`x: 2.5`) alongside the *"BUILT BETWEEN ROUNDS"* hero block.
+- **RD 2 — Clinical Science (`25%–50%`):** Canister glides left (`x: -2.5`) and rotates `180°` on the Y-axis to reveal the back nutritional panel and Informed Sport certification while clinical cards fade in on the right.
+- **RD 3 — Launch Flavors (`50%–75%`):** Canister shifts right (`x: 2.5`) and completes a `360°` rotation with a downward tilt alongside interactive flavor cards.
+- **RD 4 — Early Access (`75%–100%`):** Canister centers (`x: 0`) and scales down (`0.8x`) as the VIP allocation capture form enters focus.
+
+### 4. Real-Time UI-to-WebGL State Bridge
+- Hovering over a flavor card in **RD 3** (*Watermelon & Mint* `#39B54A` or *Blue Raspberry* `#007BFF`) updates a shared React state (`activeFlavor`) piped directly into `<ThreeProductCanvas />`.
+- Simultaneously transitions the card border accent, updates a CSS radial ambient glow (`--glow-color`), and tweens the Three.js rim `pointLight` and 3D canister label texture in real time.
+
+---
+
+## Tech Stack
+
+- **Framework:** Next.js (App Router), React, TypeScript
+- **3D & Motion:** Three.js, React Three Fiber, GSAP (`ScrollTrigger`), Lenis
+- **Styling & UI:** Tailwind CSS, Lucide React
+- **Showcase Mode:** Frontend validation and interactive toast feedback states for pre-launch waitlist and cart/checkout drawer previews.
+
+---
+
+## Local Development
 
 ```bash
-cp .env.example .env.local
-```
-
-Fill in the credentials provided for Firebase Client config, Firebase Admin SDK, and Stripe.
-
-### 2. Install Dependencies
-
-```bash
+# Install dependencies
 npm install
-```
 
-### 3. Run Development Server
-
-```bash
+# Run local development server
 npm run dev
-```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser to view the landing page.
-
-### 4. Build Production Bundle
-
-To build and compile for production:
-
-```bash
+# Build production bundle
 npm run build
-```
-
----
-
-## Firestore Database Structure
-
-### Collections
-
-1. **`leads`** (Active in Phase 1):
-   - `name`: `string` (Full Name)
-   - `email`: `string` (Validated email)
-   - `phone`: `string | null` (Optional)
-   - `location`: `{ city: string, country: string }`
-   - `interests`: `{ freeSamples: boolean, launchDiscounts: boolean }`
-   - `createdAt`: `string` (ISO Timestamp)
-   - `source`: `string` (`"landing-page"`)
-
-2. **`products`** (Scaffolded for Phase 2):
-   - `name`: `string`
-   - `description`: `string`
-   - `price`: `number` (Price in cents)
-   - `currency`: `string`
-   - `imageUrl`: `string`
-   - `features`: `string[]`
-   - `active`: `boolean`
-   - `stockCount`: `number`
-
-3. **`orders`** (Scaffolded for Phase 2):
-   - `customerId`: `string`
-   - `customerEmail`: `string`
-   - `items`: `Array<{ productId, name, quantity, priceAtPurchase }>`
-   - `totalAmount`: `number`
-   - `currency`: `string`
-   - `status`: `'pending' | 'processing' | 'completed' | 'failed'`
-   - `stripeSessionId`: `string`
-   - `shippingAddress`: `{ line1, line2, city, state, postalCode, country }`
-
----
-
-## Webhook & Security Rules Guidance
-
-### Security Strategy
-
-- **Leads Security**: Lead submissions are sent to our server API route `/api/leads`. The client is **never** granted write access directly to the database.
-- **Rules (`firestore.rules`)**: The database runs under `allow read, write: if false;` for the `leads` collection. Writes are executed securely using the server-side Firebase Admin SDK, bypassing client rules. This prevents public bots from injecting raw payloads or scraping database entries.
-
-### Stripe Webhook Signature Verification
-
-The webhook placeholder in `app/api/stripe/webhook/route.ts` is configured to read the raw request payload and verify it against `stripe.webhooks.constructEvent` with `STRIPE_WEBHOOK_SECRET` to prevent mock billing events or payment spoofing.
-
----
-
-## Troubleshooting: `PERMISSION_DENIED` on Lead Submit
-
-If you submit a lead and receive a `500 Internal Server Error` with `PERMISSION_DENIED: Missing or insufficient permissions`, it indicates that the **Firebase Admin SDK Service Account** key configured under `FIREBASE_CLIENT_EMAIL` does not have sufficient IAM roles in your Google Cloud Console.
-
-### Solution
-
-1. Go to the **Google Cloud Console IAM Page** (`https://console.cloud.google.com/iam-admin/iam`).
-2. Select your project **corner-hydration**.
-3. Find the service account `firebase-adminsdk-fbsvc@corner-hydration.iam.gserviceaccount.com`.
-4. Edit its permissions and assign the **Cloud Datastore Owner** or **Firebase Firestore Admin** role.
-5. Save, wait 60 seconds, and try submitting the form again.
